@@ -1,10 +1,193 @@
 import { PlayerComparison } from '@/components/player-comparison';
 import { getPlayers } from '@/lib/statsbomb';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Target, Users, TrendingUp, Trophy as TrophyIcon } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+
+const tciDistributionData = [
+  { range: '0-59', value: 2 },
+  { range: '60-69', value: 8 },
+  { range: '70-79', value: 15 },
+  { range: '80-89', value: 5 },
+  { range: '90+', value: 4 },
+];
+const chartConfig = {
+  value: {
+    label: 'Jugadores',
+    color: 'hsl(var(--primary))',
+  },
+};
 
 export default async function Dashboard() {
   const players = await getPlayers();
+  const topPlayers = [...players]
+    .sort((a, b) => b.stats.goals * 2 + b.stats.assists - (a.stats.goals * 2 + a.stats.assists))
+    .slice(0, 5);
+  
+  const getTCIScore = (player: typeof players[0]) => {
+    // Dummy TCI calculation
+    return Math.floor(
+      (player.attributes.reduce((acc, attr) => acc + attr.value, 0) / 600) * 100
+    );
+  };
+
 
   return (
-     <PlayerComparison players={players} />
+    <div className="flex flex-col gap-6">
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard Analítico</h1>
+          <p className="text-muted-foreground">Sistema de análisis avanzado para scouting del Club América</p>
+        </div>
+        <Button>
+          <TrophyIcon className="mr-2 h-4 w-4" />
+          Temporada 2024/25
+        </Button>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">TCI Promedio</CardTitle>
+            <Target className="h-5 w-5 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold">86.6</div>
+            <p className="text-xs text-green-500">+5.2% vs mes anterior</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Jugadores Analizados</CardTitle>
+            <Users className="h-5 w-5 text-orange-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold">20</div>
+            <p className="text-xs text-muted-foreground">247 en base de datos</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Valor Promedio</CardTitle>
+            <TrendingUp className="h-5 w-5 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold">$7.5M</div>
+            <p className="text-xs text-muted-foreground">Mercado Liga MX</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Compatibilidad Alta</CardTitle>
+            <TrophyIcon className="h-5 w-5 text-purple-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold">19</div>
+            <p className="text-xs text-muted-foreground">TCI ≥ 80</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Top 10 Jugadores por TCI</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[40px]">#</TableHead>
+                  <TableHead>Jugador</TableHead>
+                  <TableHead>Posición</TableHead>
+                  <TableHead>Equipo</TableHead>
+                  <TableHead className="text-right">TCI</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {topPlayers.map((player, index) => (
+                  <TableRow key={player.id}>
+                    <TableCell>{index + 1}</TableCell>
+                    <TableCell className="font-medium">{player.name}</TableCell>
+                    <TableCell>{player.position}</TableCell>
+                    <TableCell>{player.team}</TableCell>
+                    <TableCell className="text-right">
+                      <Badge className="bg-green-500/20 text-green-400 hover:bg-green-500/30">
+                        {getTCIScore(player)}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Distribución TCI</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ChartContainer config={chartConfig} className="h-48 w-full">
+                <BarChart data={tciDistributionData} margin={{ top: 20, right: 20, bottom: 5, left: -20}}>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                  <XAxis dataKey="range" tickLine={false} axisLine={false} tickMargin={8} />
+                   <YAxis tickLine={false} axisLine={false} tickMargin={8} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+                </BarChart>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Por Posición</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+               {/* This can be made dynamic later */}
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Delantero Centro</span>
+                  <span>5</span>
+                </div>
+                <div className="h-2 w-full bg-muted rounded-full">
+                  <div className="h-2 bg-primary rounded-full" style={{width: '50%'}}></div>
+                </div>
+              </div>
+               <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Mediapunta</span>
+                  <span>4</span>
+                </div>
+                <div className="h-2 w-full bg-muted rounded-full">
+                  <div className="h-2 bg-primary rounded-full" style={{width: '40%'}}></div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
   );
 }

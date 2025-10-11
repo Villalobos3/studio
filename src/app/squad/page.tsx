@@ -16,19 +16,25 @@ export default async function SquadPage() {
   }, {} as Record<Player['position'], Player[]>);
 
   return (
-    <div className="grid gap-8">
-      {positions.map(position => (
-        groupedPlayers[position] && (
-          <div key={position}>
-            <h2 className="mb-4 text-2xl font-bold tracking-tight">{position}</h2>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {groupedPlayers[position].map(player => (
-                <PlayerCard key={player.id} player={player} />
-              ))}
+    <div className="flex flex-col gap-6">
+       <div>
+          <h1 className="text-3xl font-bold tracking-tight">Perfiles de Jugadores</h1>
+          <p className="text-muted-foreground">Explora el perfil de cada jugador en la base de datos.</p>
+        </div>
+      <div className="grid gap-8">
+        {positions.map(position => (
+          groupedPlayers[position] && (
+            <div key={position}>
+              <h2 className="mb-4 text-2xl font-bold tracking-tight">{position}</h2>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {groupedPlayers[position].map(player => (
+                  <PlayerCard key={player.id} player={player} />
+                ))}
+              </div>
             </div>
-          </div>
-        )
-      ))}
+          )
+        ))}
+      </div>
     </div>
   );
 }
