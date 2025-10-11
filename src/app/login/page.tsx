@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trophy } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useAuth, useFirebaseAuth } from '@/firebase';
 import {
   GoogleAuthProvider,
@@ -40,18 +40,26 @@ export default function Login() {
   };
   
   if (loading || user) {
-    return <div className="flex min-h-screen items-center justify-center bg-background">Loading...</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-background">Cargando...</div>;
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm border-border">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+       <div className="mb-8 text-center">
+            <div className="inline-block rounded-full bg-primary/10 p-4">
+                <ShieldCheck className="h-12 w-12 text-primary" />
+            </div>
+            <h1 className="mt-4 text-4xl font-bold tracking-tighter text-foreground">
+                Aguilas Analyzer
+            </h1>
+            <p className="text-muted-foreground">
+                Advanced Scouting & Analytics Platform
+            </p>
+        </div>
+      <Card className="w-full max-w-sm border-border bg-card/50 backdrop-blur-sm">
         <CardHeader className="text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 border-2 border-primary/20">
-            <Trophy className="h-8 w-8 text-primary" />
-          </div>
-          <CardTitle className="mt-4 text-2xl font-bold">
-            Aguilas Analyzer
+          <CardTitle className="text-xl">
+            Bienvenido de nuevo
           </CardTitle>
           <CardDescription>
             Inicia sesión para acceder a tu dashboard
