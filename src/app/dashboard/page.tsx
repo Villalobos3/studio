@@ -45,15 +45,27 @@ const chartConfig = {
 export default function Dashboard() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [topPlayers, setTopPlayers] = useState<Player[]>([]);
+  const [playersByPosition, setPlayersByPosition] = useState<Record<string, number>>({});
+  const [totalPlayers, setTotalPlayers] = useState(0);
 
   useEffect(() => {
     async function loadPlayers() {
       const allPlayers = await getPlayers();
       setPlayers(allPlayers);
+      setTotalPlayers(allPlayers.length);
+
       const sortedPlayers = [...allPlayers]
-        .sort((a, b) => b.stats.goals * 2 + b.stats.assists - (a.stats.goals * 2 + a.stats.assists))
-        .slice(0, 5);
+        .sort((a, b) => getTCIScore(b) - getTCIScore(a))
+        .slice(0, 10);
       setTopPlayers(sortedPlayers);
+
+      const positionCounts = allPlayers.reduce((acc, player) => {
+        if (player.position) {
+          acc[player.position] = (acc[player.position] || 0) + 1;
+        }
+        return acc;
+      }, {} as Record<string, number>);
+      setPlayersByPosition(positionCounts);
     }
     loadPlayers();
   }, []);
@@ -64,6 +76,19 @@ export default function Dashboard() {
       (player.attributes.reduce((acc, attr) => acc + attr.value, 0) / 600) * 100
     );
   };
+  
+  const positionTranslations: Record<string, string> = {
+    'ST': 'Delantero Centro',
+    'LW': 'Extremo Izquierdo',
+    'RW': 'Extremo Derecho',
+    'CAM': 'Mediapunta',
+    'CM': 'Mediocentro',
+    'CDM': 'Pivote',
+    'LB': 'Lateral Izquierdo',
+    'RB': 'Lateral Derecho',
+    'CB': 'Defensa Central',
+    'GK': 'Portero'
+  }
 
 
   return (
@@ -96,7 +121,7 @@ export default function Dashboard() {
             <Users className="h-5 w-5 text-orange-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">20</div>
+            <div className="text-4xl font-bold">{players.length}</div>
             <p className="text-xs text-muted-foreground">247 en base de datos</p>
           </CardContent>
         </Card>
@@ -178,25 +203,20 @@ export default function Dashboard() {
               <CardTitle>Por Posición</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
-               {/* This can be made dynamic later */}
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Delantero Centro</span>
-                  <span>5</span>
-                </div>
-                <div className="h-2 w-full bg-muted rounded-full">
-                  <div className="h-2 bg-primary rounded-full" style={{width: '50%'}}></div>
-                </div>
-              </div>
-               <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Mediapunta</span>
-                  <span>4</span>
-                </div>
-                <div className="h-2 w-full bg-muted rounded-full">
-                  <div className="h-2 bg-primary rounded-full" style={{width: '40%'}}></div>
-                </div>
-              </div>
+               {Object.entries(playersByPosition)
+                .sort(([, a], [, b]) => b - a)
+                .map(([position, count]) => (
+                  <div key={position}>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span>{positionTranslations[position] || position}</span>
+                      <span>{count}</span>
+                    </div>
+                    <div className="h-2 w-full bg-muted rounded-full">
+                      <div className="h-2 bg-primary rounded-full" style={{width: `${(count / totalPlayers) * 100}%`}}></div>
+                    </div>
+                  </div>
+                ))
+              }
             </CardContent>
           </Card>
         </div>
