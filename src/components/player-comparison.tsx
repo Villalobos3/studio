@@ -15,7 +15,7 @@ type Position = "LW" | "ST" | "RW";
 export function PlayerComparison({ players }: PlayerComparisonProps) {
   const [selectedLw, setSelectedLw] = useState<Player | null>(null);
   const [selectedSt, setSelectedSt] = useState<Player | null>(null);
-  const [selectedRw, setSelectedRw] = useState<Player | null>(() => players.find(p => p.id === 6) || null);
+  const [selectedRw, setSelectedRw] = useState<Player | null>(null);
 
   const handleSelect = (playerId: string, position: Position) => {
     const player = players.find((p) => p.id.toString() === playerId) || null;
@@ -27,7 +27,7 @@ export function PlayerComparison({ players }: PlayerComparisonProps) {
   const positionSlots: { position: Position; selectedPlayer: Player | null; handler: (id: string) => void; defaultValue: Player | undefined }[] = [
     { position: 'LW', selectedPlayer: selectedLw, handler: (id) => handleSelect(id, 'LW'), defaultValue: undefined },
     { position: 'ST', selectedPlayer: selectedSt, handler: (id) => handleSelect(id, 'ST'), defaultValue: undefined },
-    { position: 'RW', selectedPlayer: selectedRw, handler: (id) => handleSelect(id, 'RW'), defaultValue: players.find(p => p.id === 6) },
+    { position: 'RW', selectedPlayer: selectedRw, handler: (id) => handleSelect(id, 'RW'), defaultValue: undefined },
   ];
 
   return (

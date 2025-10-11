@@ -86,7 +86,7 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
                   tooltip="Comparador"
                   className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
                 >
-                  <Link href="/dashboard">
+                  <Link href="/comparador">
                     <GitCompareArrows />
                     <span>Comparador</span>
                   </Link>

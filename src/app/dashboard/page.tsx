@@ -1,4 +1,3 @@
-import { PlayerComparison } from '@/components/player-comparison';
 import { getPlayers } from '@/lib/statsbomb';
 import {
   Card,
