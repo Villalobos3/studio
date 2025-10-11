@@ -13,7 +13,7 @@ import {
   SidebarGroup,
   SidebarGroupLabel
 } from '@/components/ui/sidebar';
-import { Trophy, LayoutDashboard, Users, GitCompareArrows, FlaskConical, TrendingUp } from 'lucide-react';
+import { Trophy, LayoutDashboard, Users, GitCompareArrows, FlaskConical, TrendingUp, Presentation } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth, useFirebaseAuth } from '@/firebase';
@@ -112,9 +112,22 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
                   tooltip="Transfer Lab"
                   className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
                 >
-                  <Link href="/dashboard">
+                  <Link href="/transfer-lab">
                     <FlaskConical />
                     <span>Transfer Lab</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith('/tactical-board')}
+                  tooltip="Tablero Táctico"
+                  className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+                >
+                   <Link href="/tactical-board">
+                    <Presentation />
+                    <span>Tablero Táctico</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

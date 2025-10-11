@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 1050">
+    <rect width="680" height="1050" fill="#4CAF50"/>
+    <rect width="670" height="1040" x="5" y="5" fill="none" stroke="#FFF" stroke-width="2"/>
+    <line x1="5" y1="525" x2="675" y2="525" stroke="#FFF" stroke-width="2"/>
+    <circle cx="340" cy="525" r="91.5" fill="none" stroke="#FFF" stroke-width="2"/>
+    <circle cx="340" cy="525" r="3" fill="#FFF" stroke="#FFF" stroke-width="2"/>
+    <rect x="5" y="0" width="670" height="165" fill="none" stroke="#FFF" stroke-width="2"/>
+    <rect x="132.5" y="0" width="415" height="55" fill="none" stroke="#FFF" stroke-width="2"/>
+    <path d="M 248.5,110 A 91.5,91.5 0 0,1 431.5,110" fill="none" stroke="#FFF" stroke-width="2"/>
+    <circle cx="340" cy="110" r="3" fill="#FFF" stroke="#FFF" stroke-width="2"/>
+    <rect x="5" y="885" width="670" height="165" fill="none" stroke="#FFF" stroke-width="2"/>
+    <rect x="132.5" y="995" width="415" height="55" fill="none" stroke="#FFF" stroke-width="2"/>
+    <path d="M 248.5,940 A 91.5,91.5 0 0,0 431.5,940" fill="none" stroke="#FFF" stroke-width="2"/>
+    <circle cx="340" cy="940" r="3" fill="#FFF" stroke="#FFF" stroke-width="2"/>
+    <path d="M 0,0 A 10,10 0 0,0 10,10 L 10,0 Z" fill="#FFF"/>
+    <path d="M 680,0 A 10,10 0 0,1 670,10 L 670,0 Z" fill="#FFF"/>
+    <path d="M 0,1050 A 10,10 0 0,1 10,1040 L 10,1050 Z" fill="#FFF"/>
+    <path d="M 680,1050 A 10,10 0 0,0 670,1040 L 670,1050 Z" fill="#FFF"/>
+</svg>

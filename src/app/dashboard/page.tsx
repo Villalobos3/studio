@@ -1,4 +1,8 @@
+'use client';
+
 import { getPlayers } from '@/lib/statsbomb';
+import { Player } from '@/lib/types';
+import { useEffect, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -38,13 +42,23 @@ const chartConfig = {
   },
 };
 
-export default async function Dashboard() {
-  const players = await getPlayers();
-  const topPlayers = [...players]
-    .sort((a, b) => b.stats.goals * 2 + b.stats.assists - (a.stats.goals * 2 + a.stats.assists))
-    .slice(0, 5);
-  
-  const getTCIScore = (player: typeof players[0]) => {
+export default function Dashboard() {
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [topPlayers, setTopPlayers] = useState<Player[]>([]);
+
+  useEffect(() => {
+    async function loadPlayers() {
+      const allPlayers = await getPlayers();
+      setPlayers(allPlayers);
+      const sortedPlayers = [...allPlayers]
+        .sort((a, b) => b.stats.goals * 2 + b.stats.assists - (a.stats.goals * 2 + a.stats.assists))
+        .slice(0, 5);
+      setTopPlayers(sortedPlayers);
+    }
+    loadPlayers();
+  }, []);
+
+  const getTCIScore = (player: Player) => {
     // Dummy TCI calculation
     return Math.floor(
       (player.attributes.reduce((acc, attr) => acc + attr.value, 0) / 600) * 100
