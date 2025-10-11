@@ -42,8 +42,18 @@ export async function analyzePlayerFit(player: Player): Promise<TeamFitAnalyzerO
     return analysis;
   } catch (error) {
     console.error("Error analyzing player fit:", error);
+    // This is a user-facing error message, so it should be helpful and translated if necessary.
+    // For this example, we'll keep it in English.
+    if (error instanceof Error && error.message.includes('GEMINI_API_KEY')) {
+      return {
+        fitAnalysis: "The analysis could not be completed. The Gemini API key is not configured. Please ask the developer to set it up.",
+        keyStrengths: "N/A",
+        areasForImprovement: "N/A",
+      };
+    }
+    
     return {
-      fitAnalysis: "An error occurred during analysis. The AI model may be unavailable. Please try again later.",
+      fitAnalysis: "An error occurred during analysis. The AI model may be unavailable or experiencing issues. Please try again later.",
       keyStrengths: "N/A",
       areasForImprovement: "N/A",
     };

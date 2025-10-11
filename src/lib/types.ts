@@ -20,6 +20,13 @@ export interface PlayerStats {
   passSuccessRate: number;
   dribblesPerGame: number;
   tacklesPerGame: number;
+  minutesPerGame?: number;
+  teamOfTheWeek?: number;
+  touches?: number;
+  bigChancesCreated?: number;
+  keyPasses?: number;
+  interceptions?: number;
+  clearances?: number;
 }
 
 export interface PlayerAttributes {

@@ -1,5 +1,69 @@
 import { PlaceHolderImages } from './placeholder-images';
-import type { Player } from './types';
+import type { Player, PlayerStats, PlayerAttributes } from './types';
+
+const fullStats : Record<number, Partial<PlayerStats>> = {
+  1: {
+    minutesPerGame: 85,
+    teamOfTheWeek: 5,
+    touches: 45.2,
+    bigChancesCreated: 12,
+    keyPasses: 1.8,
+    tackles: 0.8,
+    interceptions: 0.4,
+    clearances: 0.2,
+  },
+  2: {
+    minutesPerGame: 75,
+    teamOfTheWeek: 3,
+    touches: 55.1,
+    bigChancesCreated: 8,
+    keyPasses: 2.2,
+    tackles: 0.6,
+    interceptions: 0.3,
+    clearances: 0.1,
+  },
+  3: {
+    minutesPerGame: 88,
+    teamOfTheWeek: 8,
+    touches: 35.5,
+    bigChancesCreated: 5,
+    keyPasses: 1.2,
+    tackles: 0.5,
+    interceptions: 0.2,
+    clearances: 0.8,
+  },
+  4: {
+    minutesPerGame: 82,
+    teamOfTheWeek: 4,
+    touches: 40.1,
+    bigChancesCreated: 7,
+    keyPasses: 1.5,
+    tackles: 0.7,
+    interceptions: 0.3,
+    clearances: 0.6,
+  },
+  5: {
+    minutesPerGame: 80,
+    teamOfTheWeek: 6,
+    touches: 50.3,
+    bigChancesCreated: 15,
+    keyPasses: 2.5,
+    tackles: 1.1,
+    interceptions: 0.8,
+    clearances: 0.4,
+  },
+  6: {
+    minutesPerGame: 70,
+    teamOfTheWeek: 2,
+    touches: 48.9,
+    bigChancesCreated: 10,
+    keyPasses: 2.0,
+    tackles: 0.9,
+    interceptions: 0.6,
+    clearances: 0.3,
+  },
+}
+
 
 const playersData: Omit<Player, 'imageUrl' | 'imageHint'>[] = [
   // Left Wingers
@@ -19,6 +83,7 @@ const playersData: Omit<Player, 'imageUrl' | 'imageHint'>[] = [
       passSuccessRate: 82,
       dribblesPerGame: 2.5,
       tacklesPerGame: 0.8,
+      ...fullStats[1]
     },
     attributes: [
       { subject: 'Pace', value: 90 },
@@ -45,6 +110,7 @@ const playersData: Omit<Player, 'imageUrl' | 'imageHint'>[] = [
       passSuccessRate: 85,
       dribblesPerGame: 3.1,
       tacklesPerGame: 0.6,
+      ...fullStats[2]
     },
     attributes: [
       { subject: 'Pace', value: 92 },
@@ -72,6 +138,7 @@ const playersData: Omit<Player, 'imageUrl' | 'imageHint'>[] = [
       passSuccessRate: 75,
       dribblesPerGame: 1.5,
       tacklesPerGame: 0.5,
+      ...fullStats[3]
     },
     attributes: [
       { subject: 'Pace', value: 80 },
@@ -98,6 +165,7 @@ const playersData: Omit<Player, 'imageUrl' | 'imageHint'>[] = [
       passSuccessRate: 79,
       dribblesPerGame: 1.8,
       tacklesPerGame: 0.7,
+      ...fullStats[4]
     },
     attributes: [
       { subject: 'Pace', value: 84 },
@@ -125,6 +193,7 @@ const playersData: Omit<Player, 'imageUrl' | 'imageHint'>[] = [
       passSuccessRate: 88,
       dribblesPerGame: 2.2,
       tacklesPerGame: 1.1,
+      ...fullStats[5]
     },
     attributes: [
       { subject: 'Pace', value: 85 },
@@ -151,6 +220,7 @@ const playersData: Omit<Player, 'imageUrl' | 'imageHint'>[] = [
       passSuccessRate: 83,
       dribblesPerGame: 2.9,
       tacklesPerGame: 0.9,
+      ...fullStats[6]
     },
     attributes: [
       { subject: 'Pace', value: 91 },

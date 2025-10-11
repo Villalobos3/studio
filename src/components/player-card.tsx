@@ -18,8 +18,9 @@ import { analyzePlayerFit } from "@/app/actions";
 import { Loader2, Sparkles } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
-export function PlayerCard({ player }: { player: Player }) {
+export function PlayerCard({ player, analyzable = false }: { player: Player, analyzable?: boolean }) {
   const [analysis, setAnalysis] = useState<TeamFitAnalyzerOutput | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -29,7 +30,7 @@ export function PlayerCard({ player }: { player: Player }) {
     setIsAnalyzing(true);
     const result = await analyzePlayerFit(player);
     
-    if(result.fitAnalysis.includes("error")){
+    if(result.fitAnalysis.includes("error") || result.fitAnalysis.includes("unavailable")){
       toast({
         variant: "destructive",
         title: "Analysis Failed",
@@ -44,7 +45,8 @@ export function PlayerCard({ player }: { player: Player }) {
 
   return (
     <>
-      <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow hover:shadow-xl">
+      <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow hover:shadow-xl h-full">
+       <Link href={`/players/${player.id}`} className="hover:cursor-pointer">
         <CardHeader className="flex flex-row items-start gap-4 p-4">
           <Image
             src={player.imageUrl}
@@ -59,7 +61,8 @@ export function PlayerCard({ player }: { player: Player }) {
             <CardDescription>{player.position} | {player.age} yrs | {player.nationality}</CardDescription>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-4 p-4 pt-0">
+        </Link>
+        <CardContent className="grid gap-4 p-4 pt-0 flex-1">
           <div>
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Attributes</h3>
             <div className="h-48 w-full">
@@ -79,16 +82,18 @@ export function PlayerCard({ player }: { player: Player }) {
             </div>
           </div>
         </CardContent>
-        <CardFooter className="mt-auto bg-slate-50 p-4 dark:bg-card/50">
-          <Button onClick={handleAnalyze} disabled={isAnalyzing} className="w-full bg-accent text-accent-foreground shadow-sm hover:bg-accent/90">
-            {isAnalyzing ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
-            )}
-            Analyze Team Fit
-          </Button>
-        </CardFooter>
+       {analyzable && (
+         <CardFooter className="mt-auto bg-slate-50 p-4 dark:bg-card/50">
+            <Button onClick={handleAnalyze} disabled={isAnalyzing} className="w-full bg-accent text-accent-foreground shadow-sm hover:bg-accent/90">
+              {isAnalyzing ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="mr-2 h-4 w-4" />
+              )}
+              Analyze Team Fit
+            </Button>
+          </CardFooter>
+        )}
       </Card>
       
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
