@@ -1,6 +1,7 @@
 import { SidebarTrigger } from '../ui/sidebar';
 import { Trophy } from 'lucide-react';
-import { UserNav } from './user-nav';
+import { Button } from '@/components/ui/button';
+import { Settings } from 'lucide-react';
 
 export function Header() {
   return (
@@ -20,7 +21,10 @@ export function Header() {
         </div>
       </div>
       <div className="ml-auto flex items-center gap-4">
-        <UserNav />
+        <Button variant="ghost" size="icon">
+          <Settings className="h-5 w-5" />
+          <span className="sr-only">Ajustes</span>
+        </Button>
       </div>
     </header>
   );
