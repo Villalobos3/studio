@@ -1,7 +1,7 @@
 export interface Player {
   id: number;
   name: string;
-  position: 'LW' | 'ST' | 'RW' | 'CAM' | 'CM' | 'CDM' | 'LB' | 'CB' | 'RB' | 'GK';
+  position?: 'LW' | 'ST' | 'RW' | 'CAM' | 'CM' | 'CDM' | 'LB' | 'CB' | 'RB' | 'GK';
   age: number;
   team: string;
   nationality: string;

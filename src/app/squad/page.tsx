@@ -7,13 +7,14 @@ export default async function SquadPage() {
   
   const positions: Player['position'][] = ['GK', 'LB', 'CB', 'RB', 'CDM', 'CM', 'CAM', 'LW', 'RW', 'ST'];
   const groupedPlayers = players.reduce((acc, player) => {
+    if (!player.position) return acc;
     const position = player.position;
     if (!acc[position]) {
       acc[position] = [];
     }
     acc[position].push(player);
     return acc;
-  }, {} as Record<Player['position'], Player[]>);
+  }, {} as Record<string, Player[]>);
 
   return (
     <div className="flex flex-col gap-6">
