@@ -44,22 +44,22 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <Card className="w-full max-w-sm border-sidebar-border">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-sm border-border">
         <CardHeader className="text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 border-2 border-primary/20">
             <Trophy className="h-8 w-8 text-primary" />
           </div>
           <CardTitle className="mt-4 text-2xl font-bold">
             Aguilas Analyzer
           </CardTitle>
           <CardDescription>
-            Sign in to access your dashboard
+            Inicia sesión para acceder a tu dashboard
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button className="w-full" onClick={handleSignIn}>
-            Sign in with Google
+          <Button variant="default" size="lg" className="w-full" onClick={handleSignIn}>
+            Iniciar sesión con Google
           </Button>
         </CardContent>
       </Card>
