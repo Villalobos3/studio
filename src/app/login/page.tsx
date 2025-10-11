@@ -7,12 +7,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Bird } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { useAuth, useFirebaseAuth } from '@/firebase';
 import {
   GoogleAuthProvider,
   signInWithPopup,
-  User,
 } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -34,20 +33,23 @@ export default function Login() {
     if (!auth) return;
     try {
       await signInWithPopup(auth, provider);
+      router.push('/dashboard');
     } catch (error) {
       console.error('Error signing in with Google', error);
     }
   };
   
   if (loading || user) {
-    return <div className="flex min-h-screen items-center justify-center">Loading...</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-background">Loading...</div>;
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
-      <Card className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <Card className="w-full max-w-sm border-sidebar-border">
         <CardHeader className="text-center">
-          <Bird className="mx-auto h-12 w-12 text-primary" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+            <Trophy className="h-8 w-8 text-primary" />
+          </div>
           <CardTitle className="mt-4 text-2xl font-bold">
             Aguilas Analyzer
           </CardTitle>
