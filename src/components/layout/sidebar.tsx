@@ -16,33 +16,10 @@ import {
 import { Trophy, LayoutDashboard, Users, GitCompareArrows, FlaskConical, TrendingUp, Presentation } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { useAuth, useFirebaseAuth } from '@/firebase';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 
 export function AppSidebar({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, loading } = useAuth();
-  const auth = useFirebaseAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    }
-  }, [user, loading, router]);
-  
-  if (loading || !user) {
-     return <div className="flex min-h-screen items-center justify-center">Loading...</div>;
-  }
-
-  const handleSignOut = async () => {
-    if (!auth) return;
-    await auth.signOut();
-    router.push('/login');
-  };
 
   return (
     <SidebarProvider>
@@ -156,7 +133,6 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <Button onClick={handleSignOut} variant="ghost" className="justify-start w-full">Sign Out</Button>
         </SidebarFooter>
       </Sidebar>
       <div className="flex-1">{children}</div>

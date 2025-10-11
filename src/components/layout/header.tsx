@@ -1,7 +1,6 @@
 import { SidebarTrigger } from '../ui/sidebar';
-import { UserNav } from './user-nav';
-import { Suspense } from 'react';
 import { Trophy } from 'lucide-react';
+import { UserNav } from './user-nav';
 
 export function Header() {
   return (
@@ -21,9 +20,7 @@ export function Header() {
         </div>
       </div>
       <div className="ml-auto flex items-center gap-4">
-        <Suspense fallback={<div>Loading...</div>}>
-         <UserNav />
-        </Suspense>
+        <UserNav />
       </div>
     </header>
   );
