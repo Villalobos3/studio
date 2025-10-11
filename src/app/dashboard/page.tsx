@@ -28,13 +28,6 @@ import {
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
-const tciDistributionData = [
-  { range: '0-59', value: 2 },
-  { range: '60-69', value: 8 },
-  { range: '70-79', value: 15 },
-  { range: '80-89', value: 5 },
-  { range: '90+', value: 4 },
-];
 const chartConfig = {
   value: {
     label: 'Jugadores',
@@ -47,6 +40,16 @@ export default function Dashboard() {
   const [topPlayers, setTopPlayers] = useState<Player[]>([]);
   const [playersByPosition, setPlayersByPosition] = useState<Record<string, number>>({});
   const [totalPlayers, setTotalPlayers] = useState(0);
+  const [averageTCI, setAverageTCI] = useState(0);
+  const [highCompatibility, setHighCompatibility] = useState(0);
+  const [tciDistribution, setTciDistribution] = useState<any[]>([]);
+
+  const getTCIScore = (player: Player) => {
+    // Dummy TCI calculation
+    return Math.floor(
+      (player.attributes.reduce((acc, attr) => acc + attr.value, 0) / 600) * 100
+    );
+  };
 
   useEffect(() => {
     async function loadPlayers() {
@@ -54,8 +57,10 @@ export default function Dashboard() {
       setPlayers(allPlayers);
       setTotalPlayers(allPlayers.length);
 
-      const sortedPlayers = [...allPlayers]
-        .sort((a, b) => getTCIScore(b) - getTCIScore(a))
+      const playersWithTCI = allPlayers.map(player => ({...player, tci: getTCIScore(player)}));
+
+      const sortedPlayers = [...playersWithTCI]
+        .sort((a, b) => b.tci - a.tci)
         .slice(0, 10);
       setTopPlayers(sortedPlayers);
 
@@ -66,16 +71,32 @@ export default function Dashboard() {
         return acc;
       }, {} as Record<string, number>);
       setPlayersByPosition(positionCounts);
+
+      const totalTCI = playersWithTCI.reduce((acc, player) => acc + player.tci, 0);
+      setAverageTCI(totalTCI / (playersWithTCI.length || 1));
+
+      const highCompCount = playersWithTCI.filter(p => p.tci >= 80).length;
+      setHighCompatibility(highCompCount);
+      
+      const distribution = playersWithTCI.reduce((acc, player) => {
+          if (player.tci >= 90) acc['90+']++;
+          else if (player.tci >= 80) acc['80-89']++;
+          else if (player.tci >= 70) acc['70-79']++;
+          else if (player.tci >= 60) acc['60-69']++;
+          else acc['0-59']++;
+          return acc;
+      }, { '0-59': 0, '60-69': 0, '70-79': 0, '80-89': 0, '90+': 0 });
+      
+      setTciDistribution([
+          { range: '0-59', value: distribution['0-59'] },
+          { range: '60-69', value: distribution['60-69'] },
+          { range: '70-79', value: distribution['70-79'] },
+          { range: '80-89', value: distribution['80-89'] },
+          { range: '90+', value: distribution['90+'] },
+      ]);
     }
     loadPlayers();
   }, []);
-
-  const getTCIScore = (player: Player) => {
-    // Dummy TCI calculation
-    return Math.floor(
-      (player.attributes.reduce((acc, attr) => acc + attr.value, 0) / 600) * 100
-    );
-  };
   
   const positionTranslations: Record<string, string> = {
     'ST': 'Delantero Centro',
@@ -111,7 +132,7 @@ export default function Dashboard() {
             <Target className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">86.6</div>
+            <div className="text-4xl font-bold">{averageTCI.toFixed(1)}</div>
             <p className="text-xs text-green-500">+5.2% vs mes anterior</p>
           </CardContent>
         </Card>
@@ -141,7 +162,7 @@ export default function Dashboard() {
             <TrophyIcon className="h-5 w-5 text-purple-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">19</div>
+            <div className="text-4xl font-bold">{highCompatibility}</div>
             <p className="text-xs text-muted-foreground">TCI ≥ 80</p>
           </CardContent>
         </Card>
@@ -188,7 +209,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <ChartContainer config={chartConfig} className="h-48 w-full">
-                <BarChart data={tciDistributionData} margin={{ top: 20, right: 20, bottom: 5, left: -20}}>
+                <BarChart data={tciDistribution} margin={{ top: 20, right: 20, bottom: 5, left: -20}}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" />
                   <XAxis dataKey="range" tickLine={false} axisLine={false} tickMargin={8} />
                    <YAxis tickLine={false} axisLine={false} tickMargin={8} />
