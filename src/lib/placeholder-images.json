@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "player1",
+      "description": "Profile of Julian Quinones",
+      "imageUrl": "https://picsum.photos/seed/player1/200/200",
+      "imageHint": "soccer player"
+    },
+    {
+      "id": "player2",
+      "description": "Profile of Brian Rodriguez",
+      "imageUrl": "https://picsum.photos/seed/player2/200/200",
+      "imageHint": "footballer portrait"
+    },
+    {
+      "id": "player3",
+      "description": "Profile of Henry Martin",
+      "imageUrl": "https://picsum.photos/seed/player3/200/200",
+      "imageHint": "soccer action"
+    },
+    {
+      "id": "player4",
+      "description": "Profile of Jonathan Rodriguez",
+      "imageUrl": "https://picsum.photos/seed/player4/200/200",
+      "imageHint": "footballer kick"
+    },
+    {
+      "id": "player5",
+      "description": "Profile of Alejandro Zendejas",
+      "imageUrl": "https://picsum.photos/seed/player5/200/200",
+      "imageHint": "player celebration"
+    },
+    {
+      "id": "player6",
+      "description": "Profile of Javairo Dilrosun",
+      "imageUrl": "https://picsum.photos/seed/player6/200/200",
+      "imageHint": "soccer match"
+    }
+  ]
 }

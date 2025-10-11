@@ -1,0 +1,133 @@
+"use client";
+
+import type { Player, TeamFitAnalyzerOutput } from "@/lib/types";
+import Image from "next/image";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { PlayerRadarChart } from "@/components/charts/player-radar-chart";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { analyzePlayerFit } from "@/app/actions";
+import { Loader2, Sparkles } from "lucide-react";
+import { ScrollArea } from "./ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
+
+export function PlayerCard({ player }: { player: Player }) {
+  const [analysis, setAnalysis] = useState<TeamFitAnalyzerOutput | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleAnalyze = async () => {
+    setIsAnalyzing(true);
+    const result = await analyzePlayerFit(player);
+    
+    if(result.fitAnalysis.includes("error")){
+      toast({
+        variant: "destructive",
+        title: "Analysis Failed",
+        description: result.fitAnalysis,
+      });
+    } else {
+      setAnalysis(result);
+      setIsDialogOpen(true);
+    }
+    setIsAnalyzing(false);
+  };
+
+  return (
+    <>
+      <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow hover:shadow-xl">
+        <CardHeader className="flex flex-row items-start gap-4 p-4">
+          <Image
+            src={player.imageUrl}
+            alt={player.name}
+            width={80}
+            height={80}
+            className="aspect-square rounded-full border-2 object-cover"
+            data-ai-hint={player.imageHint}
+          />
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl">{player.name}</CardTitle>
+            <CardDescription>{player.position} | {player.age} yrs | {player.nationality}</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-4 p-4 pt-0">
+          <div>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Attributes</h3>
+            <div className="h-48 w-full">
+              <PlayerRadarChart attributes={player.attributes} />
+            </div>
+          </div>
+          <Separator />
+          <div>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Key Stats ({player.stats.season})</h3>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <StatItem label="Matches" value={player.stats.matchesPlayed} />
+                <StatItem label="Goals" value={player.stats.goals} />
+                <StatItem label="Assists" value={player.stats.assists} />
+                <StatItem label="Shots/Game" value={player.stats.shotsPerGame} />
+                <StatItem label="Pass %" value={`${player.stats.passSuccessRate}%`} />
+                <StatItem label="Dribbles/Game" value={player.stats.dribblesPerGame} />
+            </div>
+          </div>
+        </CardContent>
+        <CardFooter className="mt-auto bg-slate-50 p-4 dark:bg-card/50">
+          <Button onClick={handleAnalyze} disabled={isAnalyzing} className="w-full bg-accent text-accent-foreground shadow-sm hover:bg-accent/90">
+            {isAnalyzing ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 h-4 w-4" />
+            )}
+            Analyze Team Fit
+          </Button>
+        </CardFooter>
+      </Card>
+      
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-md sm:max-w-lg md:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-headline text-2xl">Team Fit Analysis: {player.name}</DialogTitle>
+            <DialogDescription>
+              AI-powered analysis of how the player aligns with Club America's tactical style.
+            </DialogDescription>
+          </DialogHeader>
+          {analysis && (
+            <ScrollArea className="max-h-[60vh] pr-6">
+              <div className="grid gap-6 py-4 text-sm">
+                <AnalysisSection title="Fit Analysis" content={analysis.fitAnalysis} />
+                <AnalysisSection title="Key Strengths" content={analysis.keyStrengths} />
+                <AnalysisSection title="Areas for Improvement" content={analysis.areasForImprovement} />
+              </div>
+            </ScrollArea>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function StatItem({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="flex justify-between items-baseline">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-semibold text-foreground">{value}</span>
+    </div>
+  );
+}
+
+function AnalysisSection({ title, content }: { title: string; content: string }) {
+    return (
+        <div className="grid gap-2">
+            <h4 className="font-bold font-headline text-primary">{title}</h4>
+            <p className="text-muted-foreground leading-relaxed">{content}</p>
+        </div>
+    )
+}
