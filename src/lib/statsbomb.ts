@@ -1,6 +1,7 @@
 import type { Player, PlayerStats, PlayerAttributes, StatsBombPlayer, StatsBombAuth } from './types';
 
-const STATSBOMB_API_BASE = 'https://data.statsbomb.com/api';
+const SB_BASE_URL = 'https://data.statsbombservices.com/api';
+const SB_LOGIN_URL = 'https://data.statsbomb.com/login';
 
 // Default to La Liga 2023/2024 as an example.
 const DEFAULT_COMPETITION_ID = 11;
@@ -18,39 +19,44 @@ async function getAuthToken(): Promise<string | null> {
   const password = process.env.STATSBOMB_PASSWORD;
   
   if (!username || !password) {
-    console.error("Error: STATSBOMB_USERNAME y STATSBOMB_PASSWORD deben estar configurados en las variables de entorno.");
+    console.error("Error: STATSBOMB_USERNAME and STATSBOMB_PASSWORD must be set in environment variables.");
     return null;
   }
 
   try {
-    const response = await fetch(`${STATSBOMB_API_BASE}/v1/login`, {
+    const response = await fetch(SB_LOGIN_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: username,
+        username: username,
         password: password,
       }),
     });
 
     if (!response.ok) {
-      console.error(`Error en la autenticación con StatsBomb: ${response.status} ${response.statusText}`);
+      console.error(`Error authenticating with StatsBomb: ${response.status} ${response.statusText}`);
       const errorBody = await response.text();
-      console.error('Cuerpo del error de autenticación:', errorBody);
+      console.error('Authentication error body:', errorBody);
       return null;
     }
 
     const data: StatsBombAuth = await response.json();
-    authToken = data.token;
+    
+    if (!data.access_token) {
+        console.error("Authentication successful, but no access_token was received.");
+        return null;
+    }
 
-    // Set expiry to 1 hour from now
+    authToken = data.access_token;
+    // Set expiry to 55 minutes from now to be safe (tokens usually last 1 hour)
     const now = new Date();
-    tokenExpiry = new Date(now.getTime() + 60 * 60 * 1000);
+    tokenExpiry = new Date(now.getTime() + 55 * 60 * 1000);
     
     return authToken;
   } catch (error) {
-    console.error("Falló la autenticación con la API de StatsBomb", error);
+    console.error("Failed to authenticate with StatsBomb API", error);
     return null;
   }
 }
@@ -77,13 +83,14 @@ function transformPlayerData(statsbombPlayer: StatsBombPlayer): Player {
     clearances: statsbombPlayer.stats.clearances,
   };
 
+  // Improved attribute calculation for more realism
   const attributes: PlayerAttributes[] = [
-    { subject: 'Pace', value: Math.round(Math.random() * 25 + 70) }, // Placeholder, not in API
-    { subject: 'Shooting', value: statsbombPlayer.stats.shot_accuracy ? Math.round(statsbombPlayer.stats.shot_accuracy * 100) : 60 },
-    { subject: 'Passing', value: statsbombPlayer.stats.pass_success_rate ? Math.round(statsbombPlayer.stats.pass_success_rate * 100) : 60 },
-    { subject: 'Dribbling', value: statsbombPlayer.stats.dribble_success_rate ? Math.round(statsbombPlayer.stats.dribble_success_rate * 100) : 60 },
-    { subject: 'Defending', value: Math.round(Math.random() * 40 + 30) }, // Placeholder, not in API
-    { subject: 'Physical', value: Math.round(Math.random() * 25 + 60) }, // Placeholder, not in API
+    { subject: 'Pace', value: Math.round(Math.random() * 25 + 70) }, // Placeholder
+    { subject: 'Shooting', value: Math.round(Math.min(99, (stats.goals / games) * 20 + (statsbombPlayer.stats.shot_accuracy || 0.3) * 70 + 60))},
+    { subject: 'Passing', value: stats.passSuccessRate },
+    { subject: 'Dribbling', value: Math.round(Math.min(99, (statsbombPlayer.stats.dribble_success_rate || 0.5) * 100 + (stats.dribblesPerGame * 5)))},
+    { subject: 'Defending', value: Math.round(Math.min(99, (stats.tacklesPerGame * 15) + (stats.interceptions || 0 / games * 10) + 40))},
+    { subject: 'Physical', value: Math.round(Math.random() * 25 + 60) }, // Placeholder
   ];
 
   return {
@@ -113,11 +120,11 @@ export async function getPlayers(
 
   const token = await getAuthToken();
   if (!token) {
-    console.error("No se pudieron obtener los jugadores porque la autenticación falló.");
+    console.error("Could not fetch players because authentication failed.");
     return [];
   }
 
-  const url = `${STATSBOMB_API_BASE}/v4/competitions/${competitionId}/seasons/${seasonId}/player-stats`;
+  const url = `${SB_BASE_URL}/v4/competitions/${competitionId}/seasons/${seasonId}/player-stats`;
   
   try {
     const response = await fetch(url, {
@@ -127,9 +134,9 @@ export async function getPlayers(
     });
 
     if (!response.ok) {
-      console.error(`Error al obtener jugadores de StatsBomb: ${response.status} ${response.statusText}`);
+      console.error(`Error fetching players from StatsBomb: ${response.status} ${response.statusText}`);
       const errorBody = await response.text();
-      console.error('Cuerpo del error:', errorBody);
+      console.error('API error body:', errorBody);
       return [];
     }
 
@@ -139,7 +146,7 @@ export async function getPlayers(
     return players;
 
   } catch (error) {
-    console.error("Falló la llamada a la API de StatsBomb", error);
+    console.error("Failed to call StatsBomb API", error);
     return [];
   }
 }
