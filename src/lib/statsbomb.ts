@@ -2,9 +2,9 @@ import type { Player, PlayerStats, PlayerAttributes, StatsBombPlayer, StatsBombA
 
 const STATSBOMB_API_BASE = 'https://data.statsbomb.com/api';
 
-// Using La Liga 2023/2024 as an example.
-const COMPETITION_ID = 11;
-const SEASON_ID = 90;
+// Default to La Liga 2023/2024 as an example.
+const DEFAULT_COMPETITION_ID = 11;
+const DEFAULT_SEASON_ID = 90;
 
 let authToken: string | null = null;
 let tokenExpiry: Date | null = null;
@@ -16,7 +16,7 @@ async function getAuthToken(): Promise<string | null> {
 
   const username = process.env.STATSBOMB_USERNAME;
   const password = process.env.STATSBOMB_PASSWORD;
-
+  
   if (!username || !password) {
     console.error("StatsBomb credentials are not set in environment variables.");
     return null;
@@ -92,12 +92,15 @@ function transformPlayerData(statsbombPlayer: StatsBombPlayer): Player {
   };
 }
 
+const playerCache: Map<string, Player[]> = new Map();
 
-let cachedPlayers: Player[] | null = null;
-
-export async function getPlayers(): Promise<Player[]> {
-  if (cachedPlayers) {
-    return cachedPlayers;
+export async function getPlayers(
+  competitionId: number = DEFAULT_COMPETITION_ID,
+  seasonId: number = DEFAULT_SEASON_ID
+): Promise<Player[]> {
+  const cacheKey = `${competitionId}-${seasonId}`;
+  if (playerCache.has(cacheKey)) {
+    return playerCache.get(cacheKey)!;
   }
 
   const token = await getAuthToken();
@@ -106,7 +109,7 @@ export async function getPlayers(): Promise<Player[]> {
     return [];
   }
 
-  const url = `${STATSBOMB_API_BASE}/v4/competitions/${COMPETITION_ID}/seasons/${SEASON_ID}/player-stats`;
+  const url = `${STATSBOMB_API_BASE}/v4/competitions/${competitionId}/seasons/${seasonId}/player-stats`;
   
   try {
     const response = await fetch(url, {
@@ -117,12 +120,14 @@ export async function getPlayers(): Promise<Player[]> {
 
     if (!response.ok) {
       console.error(`Error fetching players from StatsBomb: ${response.status} ${response.statusText}`);
+      const errorBody = await response.text();
+      console.error('Error body:', errorBody);
       return [];
     }
 
     const data: StatsBombPlayer[] = await response.json();
     const players = data.map(transformPlayerData);
-    cachedPlayers = players;
+    playerCache.set(cacheKey, players);
     return players;
 
   } catch (error) {
@@ -131,7 +136,11 @@ export async function getPlayers(): Promise<Player[]> {
   }
 }
 
-export async function getPlayerById(id: number): Promise<Player | undefined> {
-  const players = await getPlayers();
+export async function getPlayerById(
+  id: number,
+  competitionId: number = DEFAULT_COMPETITION_ID,
+  seasonId: number = DEFAULT_SEASON_ID
+): Promise<Player | undefined> {
+  const players = await getPlayers(competitionId, seasonId);
   return players.find(p => p.id === id);
 }
