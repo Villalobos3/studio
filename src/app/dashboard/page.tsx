@@ -45,10 +45,31 @@ export default function Dashboard() {
   const [tciDistribution, setTciDistribution] = useState<any[]>([]);
 
   const getTCIScore = (player: Player) => {
-    // Dummy TCI calculation
-    return Math.floor(
-      (player.attributes.reduce((acc, attr) => acc + attr.value, 0) / 600) * 100
-    );
+    // A more realistic TCI calculation based on key attributes for an attacking team.
+    // Weights can be adjusted based on tactical priorities.
+    const weights = {
+      'Pace': 0.15,
+      'Shooting': 0.25,
+      'Passing': 0.20,
+      'Dribbling': 0.20,
+      'Defending': 0.05,
+      'Physical': 0.15,
+    };
+
+    const attributeMap = new Map(player.attributes.map(attr => [attr.subject, attr.value]));
+    
+    let weightedSum = 0;
+    for (const subject in weights) {
+      const value = attributeMap.get(subject) || 50; // Default to 50 if attribute is missing
+      weightedSum += value * weights[subject as keyof typeof weights];
+    }
+    
+    // The score is already on a scale that is close to 1-100.
+    // We can add a small bonus for goals and assists.
+    const performanceBonus = (player.stats.goals * 0.5) + (player.stats.assists * 0.3);
+    const finalScore = Math.min(100, Math.round(weightedSum + performanceBonus));
+
+    return finalScore;
   };
 
   useEffect(() => {
@@ -245,3 +266,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    
