@@ -91,7 +91,7 @@ export default function PlayerProfilePage({
                 {player.name}
               </CardTitle>
               <CardDescription className="text-lg">
-                {player.position} | {player.age} años | {player.nationality} |{' '}
+                {player.position} | {player.age > 0 ? `${player.age} años` : 'Edad no disp.'} | {player.nationality} |{' '}
                 {player.team}
               </CardDescription>
             </div>
@@ -168,7 +168,7 @@ export default function PlayerProfilePage({
               <StatItem
                 label="Frecuencia de gol"
                 value={
-                  player.stats.goals > 0 && player.stats.minutesPerGame
+                  player.stats.goals > 0 && player.stats.minutesPerGame && player.stats.matchesPlayed > 0
                     ? `${Math.round(
                         (player.stats.matchesPlayed *
                           player.stats.minutesPerGame) /
@@ -196,7 +196,7 @@ export default function PlayerProfilePage({
             </StatCategory>
             <StatCategory title="Defensa">
               <StatItem
-                label="Entradas"
+                label="Entradas por partido"
                 value={player.stats.tacklesPerGame}
               />
               <StatItem

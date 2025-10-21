@@ -13,23 +13,20 @@ interface PlayerComparisonProps {
 export function PlayerComparison({ players }: PlayerComparisonProps) {
   const [selectedPlayer1, setSelectedPlayer1] = useState<Player | null>(null);
   const [selectedPlayer2, setSelectedPlayer2] = useState<Player | null>(null);
-  const [selectedPlayer3, setSelectedPlayer3] = useState<Player | null>(null);
 
   const handleSelect = (playerId: string, slot: number) => {
     const player = players.find((p) => p.id.toString() === playerId) || null;
     if (slot === 1) setSelectedPlayer1(player);
     if (slot === 2) setSelectedPlayer2(player);
-    if (slot === 3) setSelectedPlayer3(player);
   };
   
   const comparisonSlots = [
     { slot: 1, selectedPlayer: selectedPlayer1, handler: (id: string) => handleSelect(id, 1) },
     { slot: 2, selectedPlayer: selectedPlayer2, handler: (id: string) => handleSelect(id, 2) },
-    { slot: 3, selectedPlayer: selectedPlayer3, handler: (id: string) => handleSelect(id, 3) },
   ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2">
       {comparisonSlots.map(({ slot, selectedPlayer, handler }) => (
         <div key={slot} className="flex flex-col gap-6">
           <Card className="shadow-md">

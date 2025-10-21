@@ -57,6 +57,12 @@ export interface StatsBombStats {
   minutes: number;
   shot_accuracy: number;
   dribble_success_rate: number;
+  team_of_the_week_appearances?: number;
+  touches?: number;
+  big_chances_created?: number;
+  key_passes?: number;
+  interceptions?: number;
+  clearances?: number;
 }
 
 export interface StatsBombPlayer {

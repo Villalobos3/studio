@@ -57,16 +57,24 @@ async function getAuthToken(): Promise<string | null> {
 
 // Helper to transform API data into our app's data structure
 function transformPlayerData(statsbombPlayer: StatsBombPlayer): Player {
+  const games = statsbombPlayer.stats.games > 0 ? statsbombPlayer.stats.games : 1;
+
   const stats: PlayerStats = {
     season: statsbombPlayer.season_name,
     matchesPlayed: statsbombPlayer.stats.games,
     goals: statsbombPlayer.stats.goals,
     assists: statsbombPlayer.stats.assists,
-    shotsPerGame: parseFloat(((statsbombPlayer.stats.shots / statsbombPlayer.stats.games) || 0).toFixed(1)),
-    passSuccessRate: Math.round(statsbombPlayer.stats.pass_success_rate * 100),
-    dribblesPerGame: parseFloat(((statsbombPlayer.stats.dribbles_completed / statsbombPlayer.stats.games) || 0).toFixed(1)),
-    tacklesPerGame: parseFloat(((statsbombPlayer.stats.tackles / statsbombPlayer.stats.games) || 0).toFixed(1)),
-    minutesPerGame: statsbombPlayer.stats.minutes ? Math.round(statsbombPlayer.stats.minutes / statsbombPlayer.stats.games) : 0,
+    shotsPerGame: parseFloat((statsbombPlayer.stats.shots / games).toFixed(1)),
+    passSuccessRate: Math.round((statsbombPlayer.stats.pass_success_rate || 0) * 100),
+    dribblesPerGame: parseFloat((statsbombPlayer.stats.dribbles_completed / games).toFixed(1)),
+    tacklesPerGame: parseFloat((statsbombPlayer.stats.tackles / games).toFixed(1)),
+    minutesPerGame: statsbombPlayer.stats.minutes ? Math.round(statsbombPlayer.stats.minutes / games) : 0,
+    teamOfTheWeek: statsbombPlayer.stats.team_of_the_week_appearances,
+    touches: statsbombPlayer.stats.touches,
+    bigChancesCreated: statsbombPlayer.stats.big_chances_created,
+    keyPasses: statsbombPlayer.stats.key_passes,
+    interceptions: statsbombPlayer.stats.interceptions,
+    clearances: statsbombPlayer.stats.clearances,
   };
 
   const attributes: PlayerAttributes[] = [
