@@ -36,10 +36,39 @@ const chartConfig = {
   },
 };
 
+// This function calculates the Team Compatibility Index (TCI)
+const getTCIScore = (player: Player) => {
+  const weights = {
+    Pace: 0.1,
+    Shooting: 0.25,
+    Passing: 0.2,
+    Dribbling: 0.15,
+    Defending: 0.1,
+    Physical: 0.2,
+  };
+
+  const attributeMap = new Map(player.attributes.map(attr => [attr.subject, attr.value]));
+  
+  let weightedSum = 0;
+  for (const subject in weights) {
+    const value = attributeMap.get(subject) || 60; // default to 60 if an attribute is missing
+    weightedSum += value * weights[subject as keyof typeof weights];
+  }
+  
+  // Bonus for tangible outputs
+  const performanceBonus = (player.stats.goals * 0.5) + (player.stats.assists * 0.4);
+  const finalScore = Math.min(99, Math.round(weightedSum + performanceBonus));
+
+  return finalScore;
+};
+
+// Add TCI to the player type
+type PlayerWithTCI = Player & { tci: number };
+
 export default function Dashboard() {
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [players, setPlayers] = useState<PlayerWithTCI[]>([]);
   const [loading, setLoading] = useState(true);
-  const [topPlayers, setTopPlayers] = useState<Player[]>([]);
+  const [topPlayers, setTopPlayers] = useState<PlayerWithTCI[]>([]);
   const [playersByPosition, setPlayersByPosition] = useState<Record<string, number>>({});
   const [totalPlayers, setTotalPlayers] = useState(0);
   const [averageTCI, setAverageTCI] = useState(0);
@@ -48,37 +77,14 @@ export default function Dashboard() {
   const [seasons, setSeasons] = useState<{ season_id: number; season_name: string }[]>([]);
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
 
-
-  const getTCIScore = (player: Player) => {
-    const weights = {
-      'Pace': 0.15,
-      'Shooting': 0.25,
-      'Passing': 0.20,
-      'Dribbling': 0.20,
-      'Defending': 0.05,
-      'Physical': 0.15,
-    };
-
-    const attributeMap = new Map(player.attributes.map(attr => [attr.subject, attr.value]));
-    
-    let weightedSum = 0;
-    for (const subject in weights) {
-      const value = attributeMap.get(subject) || 50;
-      weightedSum += value * weights[subject as keyof typeof weights];
-    }
-    
-    const performanceBonus = (player.stats.goals * 0.5) + (player.stats.assists * 0.3);
-    const finalScore = Math.min(100, Math.round(weightedSum + performanceBonus));
-
-    return finalScore;
-  };
-
   useEffect(() => {
     async function loadSeasons() {
       const availableSeasons = await getSeasons();
       setSeasons(availableSeasons);
       if (availableSeasons.length > 0) {
         setSelectedSeason(availableSeasons[0].season_id.toString());
+      } else {
+        setLoading(false);
       }
     }
     loadSeasons();
@@ -121,17 +127,21 @@ export default function Dashboard() {
               else if (player.tci >= 80) acc['80-89']++;
               else if (player.tci >= 70) acc['70-79']++;
               else if (player.tci >= 60) acc['60-69']++;
-              else acc['0-59']++;
+              else acc['<60']++;
               return acc;
-          }, { '0-59': 0, '60-69': 0, '70-79': 0, '80-89': 0, '90+': 0 });
+          }, { '<60': 0, '60-69': 0, '70-79': 0, '80-89': 0, '90+': 0 });
           
           setTciDistribution([
-              { range: '0-59', value: distribution['0-59'] },
+              { range: '<60', value: distribution['<60'] },
               { range: '60-69', value: distribution['60-69'] },
               { range: '70-79', value: distribution['70-79'] },
               { range: '80-89', value: distribution['80-89'] },
               { range: '90+', value: distribution['90+'] },
           ]);
+      } else {
+        setAverageTCI(0);
+        setHighCompatibility(0);
+        setTciDistribution([]);
       }
       setLoading(false);
     }
@@ -169,7 +179,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             {loading ? <Skeleton className="h-10 w-24 mt-2" /> : <div className="text-4xl font-bold">{averageTCI.toFixed(1)}</div>}
-            <p className="text-xs text-green-500">+5.2% vs mes anterior</p>
+            <p className="text-xs text-muted-foreground">Índice de Compatibilidad con el Equipo</p>
           </CardContent>
         </Card>
         <Card>
@@ -180,28 +190,32 @@ export default function Dashboard() {
           <CardContent>
              {loading ? <Skeleton className="h-10 w-16 mt-2" /> : <div className="text-4xl font-bold">{players.length}</div>}
              <p className="text-xs text-muted-foreground">
-                {seasons.find(s => s.season_id.toString() === selectedSeason)?.season_name}
+                {seasons.find(s => s.season_id.toString() === selectedSeason)?.season_name || 'Sin datos'}
              </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Valor Promedio</CardTitle>
+            <CardTitle className="text-sm font-medium">Potencial Alto (TCI)</CardTitle>
             <TrendingUp className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">$7.5M</div>
-            <p className="text-xs text-muted-foreground">Mercado Liga MX (ejemplo)</p>
+             {loading ? <Skeleton className="h-10 w-12 mt-2" /> : <div className="text-4xl font-bold">{highCompatibility}</div>}
+            <p className="text-xs text-muted-foreground">Jugadores con TCI ≥ 80</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Compatibilidad Alta</CardTitle>
+            <CardTitle className="text-sm font-medium">Mejor Jugador (TCI)</CardTitle>
             <TrophyIcon className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
-             {loading ? <Skeleton className="h-10 w-12 mt-2" /> : <div className="text-4xl font-bold">{highCompatibility}</div>}
-            <p className="text-xs text-muted-foreground">TCI ≥ 80</p>
+             {loading ? <Skeleton className="h-10 w-full mt-2" /> : 
+             <div className="text-2xl font-bold truncate">{topPlayers.length > 0 ? topPlayers[0].name : 'N/A'}</div>
+             }
+            <p className="text-xs text-muted-foreground">
+              {topPlayers.length > 0 ? `TCI: ${topPlayers[0].tci}` : 'No disponible'}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -232,11 +246,11 @@ export default function Dashboard() {
                       <TableRow key={player.id}>
                         <TableCell>{index + 1}</TableCell>
                         <TableCell className="font-medium">{player.name}</TableCell>
-                        <TableCell>{player.position}</TableCell>
+                        <TableCell>{positionTranslations[player.position || ''] || player.position}</TableCell>
                         <TableCell>{player.team}</TableCell>
                         <TableCell className="text-right">
-                          <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
-                            {getTCIScore(player)}
+                          <Badge className="bg-primary/20 text-primary hover:bg-primary/30 font-bold">
+                            {player.tci}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -249,7 +263,7 @@ export default function Dashboard() {
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Distribución TCI</CardTitle>
+              <CardTitle>Distribución de TCI</CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? <Skeleton className="h-48 w-full" /> : (

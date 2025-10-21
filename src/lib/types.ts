@@ -4,6 +4,7 @@ export interface Player {
   position?: string;
   team: string;
   nationality: string;
+  age: number;
   imageUrl: string;
   imageHint: string;
   stats: PlayerStats;
@@ -13,19 +14,25 @@ export interface Player {
 export interface PlayerStats {
   season: string;
   matchesPlayed: number;
+  minutes: number;
   goals: number;
   assists: number;
-  shotsPerGame: number;
-  passSuccessRate: number;
-  dribblesPerGame: number;
-  tacklesPerGame: number;
-  minutesPerGame?: number;
+  shots: number;
+  passAccuracy: number | null;
+  dribblesCompleted: number | null;
+  tackles: number | null;
+  shotAccuracy: number | null;
+  dribbleSuccessRate: number | null;
   teamOfTheWeek?: number;
   touches?: number;
   bigChancesCreated?: number;
   keyPasses?: number;
   interceptions?: number;
   clearances?: number;
+  shotsPerGame: number;
+  dribblesPerGame: number;
+  tacklesPerGame: number;
+  minutesPerGame: number;
 }
 
 export interface PlayerAttributes {
