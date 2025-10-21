@@ -1,8 +1,7 @@
+import type { Player, PlayerStats, PlayerAttributes, StatsBombPlayer, StatsBombAuth, StatsBombCompetition } from './types';
 
-import type { Player, PlayerStats, PlayerAttributes, StatsBombPlayer, StatsBombAuth } from './types';
-
-const SB_BASE_URL = 'https://data.statsbombservices.com/api';
 const SB_LOGIN_URL = 'https://data.statsbomb.com/login';
+const SB_BASE_URL = 'https://data.statsbombservices.com/api';
 
 // Default to La Liga 2023/2024 as an example.
 const DEFAULT_COMPETITION_ID = 11;
@@ -27,19 +26,13 @@ async function getAuthToken(): Promise<string | null> {
   try {
     const response = await fetch(SB_LOGIN_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        username: username,
-        password: password,
-      }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
     });
 
     if (!response.ok) {
-      console.error(`Error authenticating with StatsBomb: ${response.status} ${response.statusText}`);
       const errorBody = await response.text();
-      console.error('Authentication error body:', errorBody);
+      console.error(`Error authenticating with StatsBomb: ${response.status} ${response.statusText}`, errorBody);
       return null;
     }
 
@@ -52,8 +45,7 @@ async function getAuthToken(): Promise<string | null> {
 
     authToken = data.access_token;
     // Set expiry to 55 minutes from now to be safe (tokens usually last 1 hour)
-    const now = new Date();
-    tokenExpiry = new Date(now.getTime() + 55 * 60 * 1000);
+    tokenExpiry = new Date(new Date().getTime() + 55 * 60 * 1000);
     
     return authToken;
   } catch (error) {
@@ -69,12 +61,12 @@ function transformPlayerData(statsbombPlayer: StatsBombPlayer): Player {
   const stats: PlayerStats = {
     season: statsbombPlayer.season_name,
     matchesPlayed: statsbombPlayer.stats.games,
-    goals: statsbombPlayer.stats.goals,
-    assists: statsbombPlayer.stats.assists,
-    shotsPerGame: parseFloat((statsbombPlayer.stats.shots / games).toFixed(1)),
+    goals: statsbombPlayer.stats.goals || 0,
+    assists: statsbombPlayer.stats.assists || 0,
+    shotsPerGame: parseFloat(((statsbombPlayer.stats.shots || 0) / games).toFixed(1)),
     passSuccessRate: Math.round((statsbombPlayer.stats.pass_success_rate || 0) * 100),
-    dribblesPerGame: parseFloat((statsbombPlayer.stats.dribbles_completed / games).toFixed(1)),
-    tacklesPerGame: parseFloat((statsbombPlayer.stats.tackles / games).toFixed(1)),
+    dribblesPerGame: parseFloat(((statsbombPlayer.stats.dribbles_completed || 0) / games).toFixed(1)),
+    tacklesPerGame: parseFloat(((statsbombPlayer.stats.tackles || 0) / games).toFixed(1)),
     minutesPerGame: statsbombPlayer.stats.minutes ? Math.round(statsbombPlayer.stats.minutes / games) : 0,
     teamOfTheWeek: statsbombPlayer.stats.team_of_the_week_appearances,
     touches: statsbombPlayer.stats.touches,
@@ -90,7 +82,7 @@ function transformPlayerData(statsbombPlayer: StatsBombPlayer): Player {
     { subject: 'Shooting', value: Math.round(Math.min(99, (stats.goals / games) * 20 + (statsbombPlayer.stats.shot_accuracy || 0.3) * 70 + 60))},
     { subject: 'Passing', value: stats.passSuccessRate },
     { subject: 'Dribbling', value: Math.round(Math.min(99, (statsbombPlayer.stats.dribble_success_rate || 0.5) * 100 + (stats.dribblesPerGame * 5)))},
-    { subject: 'Defending', value: Math.round(Math.min(99, (stats.tacklesPerGame * 15) + (stats.interceptions || 0 / games * 10) + 40))},
+    { subject: 'Defending', value: Math.round(Math.min(99, (stats.tacklesPerGame * 15) + ((stats.interceptions || 0) / games * 10) + 40))},
     { subject: 'Physical', value: Math.round(Math.random() * 25 + 60) }, // Placeholder
   ];
 
@@ -98,7 +90,6 @@ function transformPlayerData(statsbombPlayer: StatsBombPlayer): Player {
     id: statsbombPlayer.player_id,
     name: statsbombPlayer.player_name,
     position: statsbombPlayer.positions[0]?.position_name,
-    age: 0, // Not provided in this endpoint
     team: statsbombPlayer.team_name,
     nationality: statsbombPlayer.country_name,
     imageUrl: `https://picsum.photos/seed/player${statsbombPlayer.player_id}/200/200`,
@@ -129,9 +120,7 @@ export async function getPlayers(
   
   try {
     const response = await fetch(url, {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
+      headers: { 'Authorization': `Bearer ${token}` }
     });
 
     if (!response.ok) {
@@ -161,7 +150,7 @@ export async function getPlayerById(
   return players.find(p => p.id === id);
 }
 
-export async function getCompetitions() {
+export async function getCompetitions(): Promise<StatsBombCompetition[]> {
   const token = await getAuthToken();
   if (!token) {
     console.error("Could not fetch competitions because authentication failed.");
@@ -176,7 +165,8 @@ export async function getCompetitions() {
       console.error(`Error fetching competitions: ${response.status} ${response.statusText}`);
       return [];
     }
-    return response.json();
+    const data: StatsBombCompetition[] = await response.json();
+    return data;
   } catch (error) {
     console.error("Failed to fetch competitions.", error);
     return [];

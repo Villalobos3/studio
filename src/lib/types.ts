@@ -2,7 +2,6 @@ export interface Player {
   id: number;
   name: string;
   position?: string;
-  age: number;
   team: string;
   nationality: string;
   imageUrl: string;
@@ -49,15 +48,15 @@ export interface StatsBombAuth {
 
 export interface StatsBombStats {
   games: number;
-  goals: number;
-  assists: number;
-  shots: number;
-  pass_success_rate: number;
-  dribbles_completed: number;
-  tackles: number;
-  minutes: number;
-  shot_accuracy: number;
-  dribble_success_rate: number;
+  goals?: number;
+  assists?: number;
+  shots?: number;
+  pass_success_rate?: number;
+  dribbles_completed?: number;
+  tackles?: number;
+  minutes?: number;
+  shot_accuracy?: number;
+  dribble_success_rate?: number;
   team_of_the_week_appearances?: number;
   touches?: number;
   big_chances_created?: number;
@@ -75,4 +74,15 @@ export interface StatsBombPlayer {
   season_name: string;
   positions: { position_id: number, position_name: string }[];
   stats: StatsBombStats;
+}
+
+export interface StatsBombCompetition {
+    competition_id: number;
+    country_name: string;
+    competition_name: string;
+    competition_gender: string;
+    seasons: {
+        season_id: number;
+        season_name: string;
+    }[];
 }

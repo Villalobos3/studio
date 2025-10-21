@@ -49,7 +49,7 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
         <CardHeader className="flex flex-row items-start gap-4 p-4">
           <div className="flex-1">
             <CardTitle className="font-headline text-xl">{player.name}</CardTitle>
-            <CardDescription>{player.position} | {player.age} años | {player.nationality}</CardDescription>
+            <CardDescription>{player.position} | {player.team}</CardDescription>
           </div>
         </CardHeader>
         </Link>
@@ -67,15 +67,15 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
                 <StatItem label="Partidos" value={player.stats.matchesPlayed} />
                 <StatItem label="Goles" value={player.stats.goals} />
                 <StatItem label="Asistencias" value={player.stats.assists} />
-                <StatItem label="Tiros/Partido" value={player.stats.shotsPerGame} />
+                <StatItem label="Tiros/P." value={player.stats.shotsPerGame} />
                 <StatItem label="% Pases" value={`${player.stats.passSuccessRate}%`} />
-                <StatItem label="Dribles/Partido" value={player.stats.dribblesPerGame} />
+                <StatItem label="Dribles/P." value={player.stats.dribblesPerGame} />
             </div>
           </div>
         </CardContent>
        {analyzable && (
          <CardFooter className="mt-auto bg-slate-50 p-4 dark:bg-card/50">
-            <Button onClick={handleAnalyze} disabled={isAnalyzing} className="w-full bg-accent text-accent-foreground shadow-sm hover:bg-accent/90">
+            <Button onClick={handleAnalyze} disabled={isAnalyzing} className="w-full">
               {isAnalyzing ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
