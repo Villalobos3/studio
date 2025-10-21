@@ -18,14 +18,20 @@ Key tactical elements include:
 function transformPlayerFromDb(dbPlayer: any): Player {
   const stats = {
     season: dbPlayer.season_name || '2023/2024',
-    matchesPlayed: dbPlayer.minutes ? Math.round(dbPlayer.minutes / 90) : 0, // Approximate
+    matchesPlayed: dbPlayer.matches_played || 0,
     goals: dbPlayer.goals || 0,
     assists: dbPlayer.assists || 0,
-    shotsPerGame: 0, // Needs calculation from events table
+    shotsPerGame: parseFloat(dbPlayer.shots_per_game?.toFixed(2) || '0'),
     passSuccessRate: dbPlayer.pass_accuracy ? Math.round(dbPlayer.pass_accuracy * 100) : 0,
-    dribblesPerGame: 0, // Needs calculation from events table
-    tacklesPerGame: 0, // Needs calculation from events table
-    minutesPerGame: dbPlayer.minutes && dbPlayer.minutes > 0 ? 90 : 0, // Simplified
+    dribblesPerGame: parseFloat(dbPlayer.dribbles_per_game?.toFixed(2) || '0'),
+    tacklesPerGame: parseFloat(dbPlayer.tackles_per_game?.toFixed(2) || '0'),
+    minutesPerGame: dbPlayer.minutes && dbPlayer.matches_played > 0 ? Math.round(dbPlayer.minutes / dbPlayer.matches_played) : 0,
+    teamOfTheWeek: dbPlayer.team_of_the_week_appearances || 0,
+    touches: dbPlayer.touches || 0,
+    bigChancesCreated: dbPlayer.big_chances_created || 0,
+    keyPasses: dbPlayer.key_passes || 0,
+    interceptions: dbPlayer.interceptions || 0,
+    clearances: dbPlayer.clearances || 0,
   };
   
   const attributes = [
@@ -54,22 +60,14 @@ function transformPlayerFromDb(dbPlayer: any): Player {
 export async function getPlayers(): Promise<Player[]> {
   try {
     const dbPlayers = query(`
-      SELECT 
-        pss.player_name,
-        pss.team_name,
-        pss.minutes,
-        pss.goals,
-        pss.assists,
-        pss.pass_accuracy,
-        p.player_id,
-        p.position
-      FROM player_season_stats pss
-      LEFT JOIN players p ON p.name = pss.player_name
+      SELECT p.*, ps.*
+      FROM players p
+      LEFT JOIN player_season_stats ps ON p.player_id = ps.player_id
       LIMIT 50
     `);
     
     if (!dbPlayers || dbPlayers.length === 0) {
-      console.log("No players found in the database. Please ensure the database is populated.");
+      console.log("No players found in the database. Please ensure the database is populated by running the fetch-and-store script.");
       return [];
     }
     
@@ -83,17 +81,9 @@ export async function getPlayers(): Promise<Player[]> {
 export async function getPlayerById(id: number): Promise<Player | undefined> {
    try {
     const dbPlayer = query(`
-      SELECT 
-        pss.player_name,
-        pss.team_name,
-        pss.minutes,
-        pss.goals,
-        pss.assists,
-        pss.pass_accuracy,
-        p.player_id,
-        p.position
-      FROM player_season_stats pss
-      LEFT JOIN players p ON p.name = pss.player_name
+      SELECT p.*, ps.*
+      FROM players p
+      LEFT JOIN player_season_stats ps ON p.player_id = ps.player_id
       WHERE p.player_id = ?
     `, [id])[0];
 
@@ -120,6 +110,9 @@ export async function analyzePlayerFit(player: Player): Promise<TeamFitAnalyzerO
       - Goals: ${player.stats.goals}
       - Assists: ${player.stats.assists}
       - Pass Success Rate: ${player.stats.passSuccessRate}%
+      - Shots Per Game: ${player.stats.shotsPerGame}
+      - Dribbles Per Game: ${player.stats.dribblesPerGame}
+      - Tackles Per Game: ${player.stats.tacklesPerGame}
       ---
       Key Attributes (out of 100):
       ${player.attributes.map(attr => `- ${attr.subject}: ${attr.value}`).join('\n')}
