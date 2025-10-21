@@ -1,3 +1,4 @@
+
 import type { Player, PlayerStats, PlayerAttributes, StatsBombPlayer, StatsBombAuth } from './types';
 
 const SB_BASE_URL = 'https://data.statsbombservices.com/api';
@@ -158,4 +159,26 @@ export async function getPlayerById(
 ): Promise<Player | undefined> {
   const players = await getPlayers(competitionId, seasonId);
   return players.find(p => p.id === id);
+}
+
+export async function getCompetitions() {
+  const token = await getAuthToken();
+  if (!token) {
+    console.error("Could not fetch competitions because authentication failed.");
+    return [];
+  }
+  const url = `${SB_BASE_URL}/v4/competitions`;
+  try {
+    const response = await fetch(url, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!response.ok) {
+      console.error(`Error fetching competitions: ${response.status} ${response.statusText}`);
+      return [];
+    }
+    return response.json();
+  } catch (error) {
+    console.error("Failed to fetch competitions.", error);
+    return [];
+  }
 }
