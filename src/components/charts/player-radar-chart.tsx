@@ -8,17 +8,31 @@ interface PlayerRadarChartProps {
   attributes: PlayerAttributes[];
 }
 
+const attributeTranslations: Record<string, string> = {
+  Pace: "Ritmo",
+  Shooting: "Tiro",
+  Passing: "Pase",
+  Dribbling: "Drible",
+  Defending: "Defensa",
+  Physical: "Físico",
+};
+
 const chartConfig = {
   value: {
-    label: "Value",
+    label: "Valor",
     color: "hsl(var(--primary))",
   },
 } satisfies ChartConfig;
 
 export function PlayerRadarChart({ attributes }: PlayerRadarChartProps) {
+  const translatedAttributes = attributes.map(attr => ({
+    ...attr,
+    subject: attributeTranslations[attr.subject] || attr.subject,
+  }));
+
   return (
     <ChartContainer config={chartConfig} className="mx-auto aspect-square h-full">
-      <RechartsRadarChart data={attributes}>
+      <RechartsRadarChart data={translatedAttributes}>
         <ChartTooltip
           cursor={false}
           content={<ChartTooltipContent indicator="dot" labelKey="subject" />}

@@ -242,7 +242,7 @@ export default function Dashboard() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Por Posición</CardTitle>
+              <CardTitle>Jugadores por Posición</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4">
                {Object.entries(playersByPosition)

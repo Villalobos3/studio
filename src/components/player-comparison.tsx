@@ -10,47 +10,45 @@ interface PlayerComparisonProps {
   players: Player[];
 }
 
-type Position = "LW" | "ST" | "RW";
-
 export function PlayerComparison({ players }: PlayerComparisonProps) {
-  const [selectedLw, setSelectedLw] = useState<Player | null>(null);
-  const [selectedSt, setSelectedSt] = useState<Player | null>(null);
-  const [selectedRw, setSelectedRw] = useState<Player | null>(null);
+  const [selectedPlayer1, setSelectedPlayer1] = useState<Player | null>(null);
+  const [selectedPlayer2, setSelectedPlayer2] = useState<Player | null>(null);
+  const [selectedPlayer3, setSelectedPlayer3] = useState<Player | null>(null);
 
-  const handleSelect = (playerId: string, position: Position) => {
+  const handleSelect = (playerId: string, slot: number) => {
     const player = players.find((p) => p.id.toString() === playerId) || null;
-    if (position === "LW") setSelectedLw(player);
-    if (position === "ST") setSelectedSt(player);
-    if (position === "RW") setSelectedRw(player);
+    if (slot === 1) setSelectedPlayer1(player);
+    if (slot === 2) setSelectedPlayer2(player);
+    if (slot === 3) setSelectedPlayer3(player);
   };
   
-  const positionSlots: { position: Position; selectedPlayer: Player | null; handler: (id: string) => void; defaultValue: Player | undefined }[] = [
-    { position: 'LW', selectedPlayer: selectedLw, handler: (id) => handleSelect(id, 'LW'), defaultValue: undefined },
-    { position: 'ST', selectedPlayer: selectedSt, handler: (id) => handleSelect(id, 'ST'), defaultValue: undefined },
-    { position: 'RW', selectedPlayer: selectedRw, handler: (id) => handleSelect(id, 'RW'), defaultValue: undefined },
+  const comparisonSlots = [
+    { slot: 1, selectedPlayer: selectedPlayer1, handler: (id: string) => handleSelect(id, 1) },
+    { slot: 2, selectedPlayer: selectedPlayer2, handler: (id: string) => handleSelect(id, 2) },
+    { slot: 3, selectedPlayer: selectedPlayer3, handler: (id: string) => handleSelect(id, 3) },
   ];
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {positionSlots.map(({ position, selectedPlayer, handler, defaultValue }) => (
-        <div key={position} className="flex flex-col gap-6">
+      {comparisonSlots.map(({ slot, selectedPlayer, handler }) => (
+        <div key={slot} className="flex flex-col gap-6">
           <Card className="shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center justify-between text-lg">
-                <span>Compare: {position}</span>
+                <span>Jugador {slot}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <Select onValueChange={handler} defaultValue={defaultValue?.id.toString()}>
+              <Select onValueChange={handler}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder={`Choose a player`} />
+                  <SelectValue placeholder="Selecciona un jugador..." />
                 </SelectTrigger>
                 <SelectContent>
                   {players
-                    .filter((p) => p.position === position)
+                    .sort((a, b) => a.name.localeCompare(b.name))
                     .map((player) => (
                       <SelectItem key={player.id} value={player.id.toString()}>
-                        {player.name}
+                        {player.name} ({player.position})
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -63,7 +61,7 @@ export function PlayerComparison({ players }: PlayerComparisonProps) {
               <PlayerCard player={selectedPlayer} analyzable={true} />
             ) : (
               <div className="flex h-full items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/30">
-                <p className="text-sm text-muted-foreground">Select a player to see details</p>
+                <p className="text-sm text-muted-foreground">Selecciona un jugador para ver detalles</p>
               </div>
             )}
           </div>

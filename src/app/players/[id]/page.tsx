@@ -1,7 +1,6 @@
 'use client';
 
 import { getPlayerById } from '@/lib/statsbomb';
-import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import {
   Card,
@@ -56,7 +55,7 @@ export default function PlayerProfilePage({
     if (result.fitAnalysis.includes('error') || result.fitAnalysis.includes('unavailable') || result.fitAnalysis.includes('API key')) {
       toast({
         variant: 'destructive',
-        title: 'Analysis Failed',
+        title: 'Falló el Análisis',
         description: result.fitAnalysis,
       });
     } else {
@@ -92,7 +91,7 @@ export default function PlayerProfilePage({
                 {player.name}
               </CardTitle>
               <CardDescription className="text-lg">
-                {player.position} | {player.age} yrs | {player.nationality} |{' '}
+                {player.position} | {player.age} años | {player.nationality} |{' '}
                 {player.team}
               </CardDescription>
             </div>

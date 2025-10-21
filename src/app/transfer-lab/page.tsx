@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -17,7 +16,6 @@ import {
 } from '@/components/ui/select';
 import {
   BrainCircuit,
-  TrendingUp,
 } from 'lucide-react';
 import { Player, TeamFitAnalyzerOutput } from '@/lib/types';
 import { useEffect, useState } from 'react';

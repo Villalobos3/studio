@@ -1,7 +1,6 @@
 "use client";
 
 import type { Player, TeamFitAnalyzerOutput } from "@/lib/types";
-import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +32,7 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
     if(result.fitAnalysis.includes("error") || result.fitAnalysis.includes("unavailable")){
       toast({
         variant: "destructive",
-        title: "Analysis Failed",
+        title: "Falló el Análisis",
         description: result.fitAnalysis,
       });
     } else {
@@ -48,37 +47,29 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
       <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow hover:shadow-xl h-full">
        <Link href={`/players/${player.id}`} className="hover:cursor-pointer">
         <CardHeader className="flex flex-row items-start gap-4 p-4">
-          <Image
-            src={player.imageUrl}
-            alt={player.name}
-            width={80}
-            height={80}
-            className="aspect-square rounded-full border-2 object-cover"
-            data-ai-hint={player.imageHint}
-          />
           <div className="flex-1">
             <CardTitle className="font-headline text-xl">{player.name}</CardTitle>
-            <CardDescription>{player.position} | {player.age} yrs | {player.nationality}</CardDescription>
+            <CardDescription>{player.position} | {player.age} años | {player.nationality}</CardDescription>
           </div>
         </CardHeader>
         </Link>
         <CardContent className="grid gap-4 p-4 pt-0 flex-1">
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Attributes</h3>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Atributos</h3>
             <div className="h-48 w-full">
               <PlayerRadarChart attributes={player.attributes} />
             </div>
           </div>
           <Separator />
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Key Stats ({player.stats.season})</h3>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estadísticas Clave ({player.stats.season})</h3>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                <StatItem label="Matches" value={player.stats.matchesPlayed} />
-                <StatItem label="Goals" value={player.stats.goals} />
-                <StatItem label="Assists" value={player.stats.assists} />
-                <StatItem label="Shots/Game" value={player.stats.shotsPerGame} />
-                <StatItem label="Pass %" value={`${player.stats.passSuccessRate}%`} />
-                <StatItem label="Dribbles/Game" value={player.stats.dribblesPerGame} />
+                <StatItem label="Partidos" value={player.stats.matchesPlayed} />
+                <StatItem label="Goles" value={player.stats.goals} />
+                <StatItem label="Asistencias" value={player.stats.assists} />
+                <StatItem label="Tiros/Partido" value={player.stats.shotsPerGame} />
+                <StatItem label="% Pases" value={`${player.stats.passSuccessRate}%`} />
+                <StatItem label="Dribles/Partido" value={player.stats.dribblesPerGame} />
             </div>
           </div>
         </CardContent>
