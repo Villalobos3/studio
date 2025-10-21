@@ -1,10 +1,59 @@
-import type { Player, PlayerStats, PlayerAttributes, StatsBombPlayer } from './types';
+import type { Player, PlayerStats, PlayerAttributes, StatsBombPlayer, StatsBombAuth } from './types';
 
 const STATSBOMB_API_BASE = 'https://data.statsbomb.com/api';
 
 // Using La Liga 2023/2024 as an example.
 const COMPETITION_ID = 11;
 const SEASON_ID = 90;
+
+let authToken: string | null = null;
+let tokenExpiry: Date | null = null;
+
+async function getAuthToken(): Promise<string | null> {
+  if (authToken && tokenExpiry && new Date() < tokenExpiry) {
+    return authToken;
+  }
+
+  const username = process.env.STATSBOMB_USERNAME;
+  const password = process.env.STATSBOMB_PASSWORD;
+
+  if (!username || !password) {
+    console.error("StatsBomb credentials are not set in environment variables.");
+    return null;
+  }
+
+  try {
+    const response = await fetch(`${STATSBOMB_API_BASE}/v1/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: username,
+        password: password,
+      }),
+    });
+
+    if (!response.ok) {
+      console.error(`StatsBomb auth failed: ${response.status} ${response.statusText}`);
+      const errorBody = await response.text();
+      console.error('Error body:', errorBody);
+      return null;
+    }
+
+    const data: StatsBombAuth = await response.json();
+    authToken = data.token;
+
+    // Set expiry to 1 hour from now
+    const now = new Date();
+    tokenExpiry = new Date(now.getTime() + 60 * 60 * 1000);
+    
+    return authToken;
+  } catch (error) {
+    console.error("Failed to authenticate with StatsBomb API", error);
+    return null;
+  }
+}
 
 // Helper to transform API data into our app's data structure
 function transformPlayerData(statsbombPlayer: StatsBombPlayer): Player {
@@ -51,14 +100,23 @@ export async function getPlayers(): Promise<Player[]> {
     return cachedPlayers;
   }
 
+  const token = await getAuthToken();
+  if (!token) {
+    console.error("Could not get players, authentication failed.");
+    return [];
+  }
+
   const url = `${STATSBOMB_API_BASE}/v4/competitions/${COMPETITION_ID}/seasons/${SEASON_ID}/player-stats`;
   
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
     if (!response.ok) {
-      console.error(`Error fetching players from StatsBomb: ${response.statusText}`);
-      // This will likely fail due to missing authentication.
-      // For now, let's return an empty array to avoid crashing the app.
+      console.error(`Error fetching players from StatsBomb: ${response.status} ${response.statusText}`);
       return [];
     }
 

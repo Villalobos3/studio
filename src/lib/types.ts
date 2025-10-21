@@ -1,7 +1,7 @@
 export interface Player {
   id: number;
   name: string;
-  position?: string; // More flexible for API data
+  position?: string;
   age: number;
   team: string;
   nationality: string;
@@ -15,7 +15,10 @@ export interface PlayerStats {
   season: string;
   matchesPlayed: number;
   goals: number;
-...
+  assists: number;
+  shotsPerGame: number;
+  passSuccessRate: number;
+  dribblesPerGame: number;
   tacklesPerGame: number;
   minutesPerGame?: number;
   teamOfTheWeek?: number;
@@ -38,6 +41,11 @@ export interface TeamFitAnalyzerOutput {
 }
 
 // StatsBomb API Types
+export interface StatsBombAuth {
+  message: string;
+  token: string;
+}
+
 export interface StatsBombStats {
   games: number;
   goals: number;

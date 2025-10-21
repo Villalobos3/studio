@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  env: {
+    STATSBOMB_USERNAME: process.env.STATSBOMB_USERNAME,
+    STATSBOMB_PASSWORD: process.env.STATSBOMB_PASSWORD,
+  }
 };
 
 export default nextConfig;
