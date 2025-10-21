@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { analyzePlayerFit } from "@/app/actions";
-import { Loader2, Sparkles } from "lucide-react";
+import { BrainCircuit, Loader2 } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -88,9 +88,9 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
               {isAnalyzing ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
-                <Sparkles className="mr-2 h-4 w-4" />
+                <BrainCircuit className="mr-2 h-4 w-4" />
               )}
-              Analyze Team Fit
+              Analizar Ajuste
             </Button>
           </CardFooter>
         )}
@@ -99,17 +99,17 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-md sm:max-w-lg md:max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="font-headline text-2xl">Team Fit Analysis: {player.name}</DialogTitle>
+            <DialogTitle className="font-headline text-2xl">Análisis Táctico: {player.name}</DialogTitle>
             <DialogDescription>
-              AI-powered analysis of how the player aligns with Club America's tactical style.
+              Análisis de cómo el jugador se alinea con el estilo táctico del Club América.
             </DialogDescription>
           </DialogHeader>
           {analysis && (
             <ScrollArea className="max-h-[60vh] pr-6">
               <div className="grid gap-6 py-4 text-sm">
-                <AnalysisSection title="Fit Analysis" content={analysis.fitAnalysis} />
-                <AnalysisSection title="Key Strengths" content={analysis.keyStrengths} />
-                <AnalysisSection title="Areas for Improvement" content={analysis.areasForImprovement} />
+                <AnalysisSection title="Análisis de Ajuste" content={analysis.fitAnalysis} />
+                <AnalysisSection title="Fortalezas Clave" content={analysis.keyStrengths} />
+                <AnalysisSection title="Áreas de Mejora" content={analysis.areasForImprovement} />
               </div>
             </ScrollArea>
           )}

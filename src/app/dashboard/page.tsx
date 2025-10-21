@@ -160,7 +160,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Jugadores Analizados</CardTitle>
-            <Users className="h-5 w-5 text-orange-500" />
+            <Users className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold">{players.length}</div>
@@ -170,7 +170,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Valor Promedio</CardTitle>
-            <TrendingUp className="h-5 w-5 text-green-500" />
+            <TrendingUp className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold">$7.5M</div>
@@ -180,7 +180,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Compatibilidad Alta</CardTitle>
-            <TrophyIcon className="h-5 w-5 text-purple-500" />
+            <TrophyIcon className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold">{highCompatibility}</div>
@@ -213,7 +213,7 @@ export default function Dashboard() {
                     <TableCell>{player.position}</TableCell>
                     <TableCell>{player.team}</TableCell>
                     <TableCell className="text-right">
-                      <Badge className="bg-green-500/20 text-green-400 hover:bg-green-500/30">
+                      <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
                         {getTCIScore(player)}
                       </Badge>
                     </TableCell>

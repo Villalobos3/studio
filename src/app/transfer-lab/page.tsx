@@ -16,9 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  FlaskConical,
-  Loader2,
-  Sparkles,
+  BrainCircuit,
   TrendingUp,
 } from 'lucide-react';
 import { Player, TeamFitAnalyzerOutput } from '@/lib/types';
@@ -115,8 +113,8 @@ export default function TransferLabPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="text-primary" />
-              Análisis de Compatibilidad (IA)
+              <BrainCircuit className="text-primary" />
+              Análisis de Compatibilidad
             </CardTitle>
             <CardDescription>
               {selectedPlayer ? `Análisis para ${selectedPlayer.name}`: "Selecciona un jugador para analizar"}
@@ -212,9 +210,9 @@ export default function TransferLabPage() {
                 <div className="absolute inset-0 bg-contain bg-center bg-no-repeat opacity-30" style={{backgroundImage: "url('/images/soccer-field.svg')"}} />
                 <div className="relative h-full w-full">
                     {/* Simplified 4-3-3 formation */}
-                    <div className="absolute top-[10%] left-1/2 -translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-white">ST</div></div>
-                    <div className="absolute top-[20%] left-[20%] -translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-white">LW</div></div>
-                    <div className="absolute top-[20%] right-[20%] translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-white">RW</div></div>
+                    <div className="absolute top-[10%] left-1/2 -translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-black font-semibold">ST</div></div>
+                    <div className="absolute top-[20%] left-[20%] -translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-black font-semibold">LW</div></div>
+                    <div className="absolute top-[20%] right-[20%] translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-black font-semibold">RW</div></div>
 
                     <div className="absolute top-[45%] left-[30%] -translate-x-1/2"><div className="rounded-full bg-secondary px-2 py-1 text-xs leading-none text-white">CM</div></div>
                     <div className="absolute top-[45%] right-[30%] translate-x-1/2"><div className="rounded-full bg-secondary px-2 py-1 text-xs leading-none text-white">CM</div></div>

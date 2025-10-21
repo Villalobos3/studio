@@ -13,7 +13,7 @@ import {
   SidebarGroup,
   SidebarGroupLabel
 } from '@/components/ui/sidebar';
-import { Trophy, LayoutDashboard, Users, GitCompareArrows, FlaskConical, TrendingUp, Presentation } from 'lucide-react';
+import { Trophy, LayoutDashboard, Users, GitCompareArrows, BrainCircuit, TrendingUp, Presentation } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent } from '../ui/card';
@@ -86,12 +86,12 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
                 <SidebarMenuButton
                   asChild
                   isActive={pathname.startsWith('/transfer-lab')}
-                  tooltip="Transfer Lab"
+                  tooltip="Laboratorio"
                   className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
                 >
                   <Link href="/transfer-lab">
-                    <FlaskConical />
-                    <span>Transfer Lab</span>
+                    <BrainCircuit />
+                    <span>Laboratorio</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

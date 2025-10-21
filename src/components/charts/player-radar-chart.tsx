@@ -11,7 +11,7 @@ interface PlayerRadarChartProps {
 const chartConfig = {
   value: {
     label: "Value",
-    color: "hsl(var(--accent))",
+    color: "hsl(var(--primary))",
   },
 } satisfies ChartConfig;
 

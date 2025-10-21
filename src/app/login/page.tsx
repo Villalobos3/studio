@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { useAuth, useFirebaseAuth } from '@/firebase';
 import {
   GoogleAuthProvider,
@@ -47,7 +47,7 @@ export default function Login() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
        <div className="mb-8 text-center">
             <div className="inline-block rounded-full bg-primary/10 p-4">
-                <ShieldCheck className="h-12 w-12 text-primary" />
+                <Trophy className="h-12 w-12 text-primary" />
             </div>
             <h1 className="mt-4 text-4xl font-bold tracking-tighter text-foreground">
                 Aguilas Analyzer

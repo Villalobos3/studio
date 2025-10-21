@@ -15,7 +15,7 @@ import { PlayerRadarChart } from '@/components/charts/player-radar-chart';
 import { Player, TeamFitAnalyzerOutput } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Loader2, Sparkles } from 'lucide-react';
+import { BrainCircuit, Loader2 } from 'lucide-react';
 import { analyzePlayerFit } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -84,7 +84,7 @@ export default function PlayerProfilePage({
               alt={player.name}
               width={120}
               height={120}
-              className="aspect-square rounded-full border-4 object-cover"
+              className="aspect-square rounded-full border-4 border-primary object-cover"
               data-ai-hint={player.imageHint}
             />
             <div className="flex-1">
@@ -102,7 +102,7 @@ export default function PlayerProfilePage({
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Análisis de Compatibilidad (IA)</CardTitle>
+              <CardTitle>Análisis de Compatibilidad</CardTitle>
               <CardDescription>
                 Analiza cómo el jugador se alinea con el estilo táctico del Club
                 América.
@@ -118,7 +118,7 @@ export default function PlayerProfilePage({
                   {isAnalyzing ? (
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   ) : (
-                    <Sparkles className="mr-2 h-5 w-5" />
+                    <BrainCircuit className="mr-2 h-5 w-5" />
                   )}
                   Analizar Compatibilidad con el Equipo
                 </Button>
@@ -127,7 +127,7 @@ export default function PlayerProfilePage({
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Key Attributes</CardTitle>
+              <CardTitle>Atributos Clave</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-64 w-full lg:h-[280px]">
@@ -139,16 +139,16 @@ export default function PlayerProfilePage({
 
         <Card>
           <CardHeader>
-            <CardTitle>Player Statistics - {player.stats.season}</CardTitle>
+            <CardTitle>Estadísticas del Jugador - {player.stats.season}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
-            <StatCategory title="Matches">
+            <StatCategory title="Partidos">
               <StatItem
-                label="Appearances"
+                label="Apariciones"
                 value={player.stats.matchesPlayed}
               />
               <StatItem
-                label="Minutes per game"
+                label="Minutos por partido"
                 value={
                   player.stats.minutesPerGame
                     ? `${player.stats.minutesPerGame}'`
@@ -156,18 +156,18 @@ export default function PlayerProfilePage({
                 }
               />
               <StatItem
-                label="Team of the week"
+                label="Equipo de la semana"
                 value={player.stats.teamOfTheWeek ?? 'N/A'}
               />
             </StatCategory>
-            <StatCategory title="Attacking">
-              <StatItem label="Goals" value={player.stats.goals} />
+            <StatCategory title="Ataque">
+              <StatItem label="Goles" value={player.stats.goals} />
               <StatItem
-                label="Shots per game"
+                label="Tiros por partido"
                 value={player.stats.shotsPerGame}
               />
               <StatItem
-                label="Scoring frequency"
+                label="Frecuencia de gol"
                 value={
                   player.stats.goals > 0 && player.stats.minutesPerGame
                     ? `${Math.round(
@@ -179,33 +179,33 @@ export default function PlayerProfilePage({
                 }
               />
             </StatCategory>
-            <StatCategory title="Passing">
-              <StatItem label="Assists" value={player.stats.assists} />
+            <StatCategory title="Pases">
+              <StatItem label="Asistencias" value={player.stats.assists} />
               <StatItem
-                label="Pass success rate"
+                label="% de pases completados"
                 value={`${player.stats.passSuccessRate}%`}
               />
-              <StatItem label="Touches" value={player.stats.touches ?? 'N/A'} />
+              <StatItem label="Toques" value={player.stats.touches ?? 'N/A'} />
               <StatItem
-                label="Big chances created"
+                label="Grandes ocasiones creadas"
                 value={player.stats.bigChancesCreated ?? 'N/A'}
               />
               <StatItem
-                label="Key passes"
+                label="Pases clave"
                 value={player.stats.keyPasses ?? 'N/A'}
               />
             </StatCategory>
-            <StatCategory title="Defending">
+            <StatCategory title="Defensa">
               <StatItem
-                label="Tackles"
+                label="Entradas"
                 value={player.stats.tacklesPerGame}
               />
               <StatItem
-                label="Interceptions"
+                label="Intercepciones"
                 value={player.stats.interceptions ?? 'N/A'}
               />
               <StatItem
-                label="Clearances"
+                label="Despejes"
                 value={player.stats.clearances ?? 'N/A'}
               />
             </StatCategory>
@@ -216,26 +216,25 @@ export default function PlayerProfilePage({
         <DialogContent className="max-w-md sm:max-w-lg md:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl">
-              Team Fit Analysis: {player.name}
+              Análisis Táctico: {player.name}
             </DialogTitle>
             <DialogDescription>
-              AI-powered analysis of how the player aligns with Club America's
-              tactical style.
+              Análisis de cómo el jugador se alinea con el estilo táctico del Club América.
             </DialogDescription>
           </DialogHeader>
           {analysis && (
             <ScrollArea className="max-h-[60vh] pr-6">
               <div className="grid gap-6 py-4 text-sm">
                 <AnalysisSection
-                  title="Fit Analysis"
+                  title="Análisis de Ajuste"
                   content={analysis.fitAnalysis}
                 />
                 <AnalysisSection
-                  title="Key Strengths"
+                  title="Fortalezas Clave"
                   content={analysis.keyStrengths}
                 />
                 <AnalysisSection
-                  title="Areas for Improvement"
+                  title="Áreas de Mejora"
                   content={analysis.areasForImprovement}
                 />
               </div>
