@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Target, Users, TrendingUp, Trophy as TrophyIcon } from 'lucide-react';
 import {
   Table,
@@ -27,7 +26,8 @@ import {
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getPlayers } from '../actions';
+import { getPlayersBySeason, getSeasons } from '../actions';
+import { SeasonSelector } from '@/components/season-selector';
 
 const chartConfig = {
   value: {
@@ -45,10 +45,11 @@ export default function Dashboard() {
   const [averageTCI, setAverageTCI] = useState(0);
   const [highCompatibility, setHighCompatibility] = useState(0);
   const [tciDistribution, setTciDistribution] = useState<any[]>([]);
+  const [seasons, setSeasons] = useState<{ season_id: number; season_name: string }[]>([]);
+  const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
+
 
   const getTCIScore = (player: Player) => {
-    // A more realistic TCI calculation based on key attributes for an attacking team.
-    // Weights can be adjusted based on tactical priorities.
     const weights = {
       'Pace': 0.15,
       'Shooting': 0.25,
@@ -62,12 +63,10 @@ export default function Dashboard() {
     
     let weightedSum = 0;
     for (const subject in weights) {
-      const value = attributeMap.get(subject) || 50; // Default to 50 if attribute is missing
+      const value = attributeMap.get(subject) || 50;
       weightedSum += value * weights[subject as keyof typeof weights];
     }
     
-    // The score is already on a scale that is close to 1-100.
-    // We can add a small bonus for goals and assists.
     const performanceBonus = (player.stats.goals * 0.5) + (player.stats.assists * 0.3);
     const finalScore = Math.min(100, Math.round(weightedSum + performanceBonus));
 
@@ -75,9 +74,22 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
+    async function loadSeasons() {
+      const availableSeasons = await getSeasons();
+      setSeasons(availableSeasons);
+      if (availableSeasons.length > 0) {
+        setSelectedSeason(availableSeasons[0].season_id.toString());
+      }
+    }
+    loadSeasons();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedSeason) return;
+
     async function loadPlayers() {
       setLoading(true);
-      const allPlayers = await getPlayers();
+      const allPlayers = await getPlayersBySeason(Number(selectedSeason));
       
       const playersWithTCI = allPlayers.map(player => ({...player, tci: getTCIScore(player)}));
 
@@ -124,7 +136,7 @@ export default function Dashboard() {
       setLoading(false);
     }
     loadPlayers();
-  }, []);
+  }, [selectedSeason]);
   
   const positionTranslations: Record<string, string> = {
     'Forward': 'Delantero',
@@ -142,10 +154,11 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight">Dashboard Analítico</h1>
           <p className="text-muted-foreground">Sistema de análisis avanzado para scouting del Club América</p>
         </div>
-        <Button>
-          <TrophyIcon className="mr-2 h-4 w-4" />
-          Temporada 2023/24
-        </Button>
+        <SeasonSelector 
+          seasons={seasons} 
+          selectedSeason={selectedSeason} 
+          onSeasonChange={setSelectedSeason}
+        />
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -166,7 +179,9 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
              {loading ? <Skeleton className="h-10 w-16 mt-2" /> : <div className="text-4xl font-bold">{players.length}</div>}
-            <p className="text-xs text-muted-foreground">En La Liga 2023/24</p>
+             <p className="text-xs text-muted-foreground">
+                {seasons.find(s => s.season_id.toString() === selectedSeason)?.season_name}
+             </p>
           </CardContent>
         </Card>
         <Card>

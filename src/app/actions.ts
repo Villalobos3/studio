@@ -17,7 +17,7 @@ Key tactical elements include:
 
 function transformPlayerFromDb(dbPlayer: any): Player {
   const stats = {
-    season: dbPlayer.season_name || '2023/2024',
+    season: dbPlayer.season_name || 'N/A',
     matchesPlayed: dbPlayer.matches_played || 0,
     goals: dbPlayer.goals || 0,
     assists: dbPlayer.assists || 0,
@@ -63,7 +63,9 @@ export async function getPlayers(): Promise<Player[]> {
       SELECT p.*, ps.*
       FROM players p
       LEFT JOIN player_season_stats ps ON p.player_id = ps.player_id
-      LIMIT 50
+      GROUP BY p.player_id
+      ORDER BY p.player_name
+      LIMIT 150
     `);
     
     if (!dbPlayers || dbPlayers.length === 0) {
@@ -78,6 +80,29 @@ export async function getPlayers(): Promise<Player[]> {
   }
 }
 
+export async function getPlayersBySeason(seasonId: number): Promise<Player[]> {
+  try {
+    const dbPlayers = query(`
+      SELECT p.*, ps.*
+      FROM players p
+      JOIN player_season_stats ps ON p.player_id = ps.player_id
+      WHERE ps.season_id = ?
+      ORDER BY p.player_name
+    `, [seasonId]);
+    
+    if (!dbPlayers || dbPlayers.length === 0) {
+      console.log(`No players found for season ${seasonId}.`);
+      return [];
+    }
+    
+    return dbPlayers.map(transformPlayerFromDb);
+  } catch (e) {
+    console.error(`Failed to get players for season ${seasonId} from database`, e);
+    return [];
+  }
+}
+
+
 export async function getPlayerById(id: number): Promise<Player | undefined> {
    try {
     const dbPlayer = query(`
@@ -85,6 +110,8 @@ export async function getPlayerById(id: number): Promise<Player | undefined> {
       FROM players p
       LEFT JOIN player_season_stats ps ON p.player_id = ps.player_id
       WHERE p.player_id = ?
+      ORDER BY ps.season_id DESC
+      LIMIT 1
     `, [id])[0];
 
     if (!dbPlayer) {
@@ -139,5 +166,19 @@ export async function analyzePlayerFit(player: Player): Promise<TeamFitAnalyzerO
       keyStrengths: "N/A",
       areasForImprovement: "N/A",
     };
+  }
+}
+
+export async function getSeasons(): Promise<{ season_id: number; season_name: string }[]> {
+  try {
+    const seasons = query(`
+      SELECT DISTINCT season_id, season_name
+      FROM player_season_stats
+      ORDER BY season_name DESC
+    `);
+    return seasons as { season_id: number; season_name: string }[];
+  } catch (e) {
+    console.error("Failed to get seasons from database", e);
+    return [];
   }
 }

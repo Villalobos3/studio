@@ -11,6 +11,13 @@ const GRAPHQL_URL = "https://api.statsbomb.com/v1/graphql";
 const DB_DIR = path.resolve(__dirname, '..', 'data');
 const DB_PATH = path.join(DB_DIR, 'fit360.sqlite');
 
+// La Liga seasons to fetch
+const SEASONS_TO_FETCH = [
+    { competitionId: 2, seasonId: 281 }, // 2023/2024
+    { competitionId: 2, seasonId: 280 }, // 2022/2023
+    { competitionId: 2, seasonId: 279 }, // 2021/2022
+];
+
 let db;
 
 // --- Database Functions ---
@@ -94,10 +101,10 @@ async function getAuthToken() {
   }
 }
 
-async function fetchPlayersFromApi() {
+async function fetchPlayersFromApi(competitionId, seasonId) {
   const token = await getAuthToken();
   const query = `
-    query TopPlayersStats($competitionId: Int = 2, $seasonId: Int = 281) {
+    query TopPlayersStats($competitionId: Int!, $seasonId: Int!) {
       playerSeasonStats(competitionId: $competitionId, seasonId: $seasonId) {
         player {
           playerId
@@ -138,8 +145,9 @@ async function fetchPlayersFromApi() {
       }
     }
   `;
+  const variables = { competitionId, seasonId };
 
-  console.log("Fetching player data from StatsBomb GraphQL API...");
+  console.log(`Fetching player data for competition ${competitionId}, season ${seasonId}...`);
   try {
     const response = await fetch(GRAPHQL_URL, {
       method: 'POST',
@@ -147,7 +155,7 @@ async function fetchPlayersFromApi() {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, variables }),
     });
     
     if (!response.ok) {
@@ -160,7 +168,12 @@ async function fetchPlayersFromApi() {
         throw new Error(`GraphQL errors: ${JSON.stringify(json.errors)}`);
     }
     
-    console.log(`Successfully fetched data for ${json.data.playerSeasonStats.length} players.`);
+    if (!json.data || !json.data.playerSeasonStats) {
+        console.log(`No player data returned for season ${seasonId}.`);
+        return [];
+    }
+    
+    console.log(`Successfully fetched data for ${json.data.playerSeasonStats.length} players for season ${seasonId}.`);
     return json.data.playerSeasonStats;
   } catch (error) {
     console.error("Error fetching from GraphQL:", error);
@@ -170,10 +183,14 @@ async function fetchPlayersFromApi() {
 
 // --- Data Processing Functions ---
 function storePlayersData(playersData) {
-  console.log('Storing player data in the database...');
+  if (playersData.length === 0) {
+    console.log('No player data to store.');
+    return;
+  }
+  console.log(`Storing data for ${playersData.length} player entries...`);
 
   const insertPlayer = db.prepare(`
-    INSERT OR REPLACE INTO players (player_id, player_name, player_nickname, country_name, position)
+    INSERT OR IGNORE INTO players (player_id, player_name, player_nickname, country_name, position)
     VALUES (@player_id, @player_name, @player_nickname, @country_name, @position)
   `);
 
@@ -193,11 +210,15 @@ function storePlayersData(playersData) {
   
   const transaction = db.transaction((data) => {
     for (const item of data) {
+      if (!item.player || !item.season || !item.team || !item.stats) {
+          console.warn('Skipping malformed player data item:', item);
+          continue;
+      }
       insertPlayer.run({
         player_id: item.player.playerId,
         player_name: item.player.playerName,
         player_nickname: item.player.playerNickname,
-        country_name: item.player.country.countryName,
+        country_name: item.player.country?.countryName || 'N/A',
         position: item.player.positions?.[0]?.positionName || 'N/A',
       });
       
@@ -228,7 +249,7 @@ function storePlayersData(playersData) {
 
   try {
     transaction(playersData);
-    console.log('Successfully stored all player data.');
+    console.log('Transaction completed successfully.');
   } catch (err) {
       console.error("Transaction failed: ", err);
   }
@@ -239,8 +260,13 @@ async function main() {
   try {
     connectToDb();
     setupDatabase();
-    const playersData = await fetchPlayersFromApi();
-    storePlayersData(playersData);
+    
+    for (const { competitionId, seasonId } of SEASONS_TO_FETCH) {
+        const playersData = await fetchPlayersFromApi(competitionId, seasonId);
+        storePlayersData(playersData);
+    }
+    console.log("All seasons have been fetched and stored.");
+
   } catch (error) {
     console.error("An error occurred during the script execution:", error.message);
     process.exit(1);
