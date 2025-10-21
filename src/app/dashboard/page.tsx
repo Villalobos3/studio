@@ -97,6 +97,19 @@ export default function Dashboard() {
       setLoading(true);
       const allPlayers = await getPlayersBySeason(Number(selectedSeason));
       
+      if (allPlayers.length === 0) {
+        console.log("No players found for this season. Please run 'npm run db:fetch' to populate the database.");
+        setPlayers([]);
+        setTotalPlayers(0);
+        setTopPlayers([]);
+        setPlayersByPosition({});
+        setAverageTCI(0);
+        setHighCompatibility(0);
+        setTciDistribution([]);
+        setLoading(false);
+        return;
+      }
+      
       const playersWithTCI = allPlayers.map(player => ({...player, tci: getTCIScore(player)}));
 
       setPlayers(playersWithTCI);
@@ -310,3 +323,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    
