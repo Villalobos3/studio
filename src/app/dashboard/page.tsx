@@ -1,4 +1,5 @@
 import { getPlayersBySeason, getSeasons, getTCIScore } from '../actions';
+import { getStatsbombCompetitions } from '../statsbomb-actions';
 import { DashboardClient } from './client-page';
 import { Card, CardContent } from '@/components/ui/card';
 import type { Player } from '@/lib/types';
@@ -11,6 +12,7 @@ export default async function DashboardPage({
   searchParams: { season?: string };
 }) {
   const seasons = await getSeasons();
+  const statsbombCompetitions = await getStatsbombCompetitions();
   
   if (seasons.length === 0) {
       return (
@@ -53,6 +55,8 @@ export default async function DashboardPage({
       players={playersWithTCI}
       seasons={seasons}
       selectedSeason={selectedSeasonId}
+      // @ts-ignore
+      statsbombCompetitions={statsbombCompetitions}
     />
   );
 }

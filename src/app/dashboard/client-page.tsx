@@ -39,13 +39,25 @@ const chartConfig = {
 
 type PlayerWithTCI = Player & { tci: number };
 
+interface Competition {
+  competition_id: number;
+  season_id: number;
+  country_name: string;
+  competition_name: string;
+  competition_gender: string;
+  season_name: string;
+  match_updated: string;
+  match_available: string;
+}
+
 interface DashboardClientProps {
   players: PlayerWithTCI[];
   seasons: { season_id: number; season_name: string }[];
   selectedSeason: string | null;
+  statsbombCompetitions: Competition[];
 }
 
-export function DashboardClient({ players: playersWithTCI, seasons, selectedSeason: initialSelectedSeason }: DashboardClientProps) {
+export function DashboardClient({ players: playersWithTCI, seasons, selectedSeason: initialSelectedSeason, statsbombCompetitions }: DashboardClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -195,6 +207,28 @@ export function DashboardClient({ players: playersWithTCI, seasons, selectedSeas
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Competiciones de StatsBomb</CardTitle>
+              <CardDescription>
+                Estas son las competiciones a las que tienes acceso a través de la API de StatsBomb.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {statsbombCompetitions && statsbombCompetitions.length > 0 ? (
+                <ul>
+                  {statsbombCompetitions.map((comp) => (
+                    <li key={`${comp.competition_id}-${comp.season_id}`}>
+                      {comp.competition_name} - {comp.season_name}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No se encontraron competiciones de StatsBomb.</p>
+              )}
+            </CardContent>
+          </Card>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <Card className="lg:col-span-2">
