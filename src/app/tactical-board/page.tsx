@@ -83,41 +83,8 @@ export default function TacticalBoardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Configurar Alineación</CardTitle>
-            <CardDescription>Formación 4-3-3</CardDescription>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
-            {formation['4-3-3'].map(({ position }) => (
-              <div key={position} className="grid gap-1">
-                <label className="text-xs font-medium">{position}</label>
-                <Select
-                  onValueChange={(playerId) => handleSelectPlayer(playerId, position)}
-                >
-                  <SelectTrigger className="h-9">
-                    <SelectValue placeholder="Seleccionar Jugador" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {players
-                      .filter(
-                        (p) =>
-                          p.position === getPositionAbbreviation(position)
-                      )
-                      .map((p) => (
-                        <SelectItem key={p.id} value={p.id.toString()}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
+      <div className="flex flex-col gap-6">
+        <Card>
            <CardHeader>
             <CardTitle>Alineación en Campo</CardTitle>
             <CardDescription>Visualización de la formación 4-3-3.</CardDescription>
@@ -162,6 +129,39 @@ export default function TacticalBoardPage() {
                     })}
                 </div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Configurar Alineación</CardTitle>
+            <CardDescription>Formación 4-3-3</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {formation['4-3-3'].map(({ position }) => (
+              <div key={position} className="grid gap-1">
+                <label className="text-xs font-medium">{position}</label>
+                <Select
+                  onValueChange={(playerId) => handleSelectPlayer(playerId, position)}
+                >
+                  <SelectTrigger className="h-9">
+                    <SelectValue placeholder="Seleccionar Jugador" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {players
+                      .filter(
+                        (p) =>
+                          p.position === getPositionAbbreviation(position)
+                      )
+                      .map((p) => (
+                        <SelectItem key={p.id} value={p.id.toString()}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>
