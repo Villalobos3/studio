@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { getPlayers } from '@/lib/statsbomb';
 import { Player } from '@/lib/types';
-import Image from 'next/image';
 import {
   Select,
   SelectContent,
@@ -11,22 +10,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlayerCard } from '@/components/player-card';
 
 const formation = {
   '4-3-3': [
-    { position: 'ST', top: '10%', left: '45%' },
-    { position: 'LW', top: '25%', left: '15%' },
-    { position: 'RW', top: '25%', left: '75%' },
-    { position: 'CM', top: '45%', left: '30%' },
-    { position: 'CAM', top: '45%', left: '60%' },
-    { position: 'CDM', top: '60%', left: '45%' },
-    { position: 'LB', top: '75%', left: '10%' },
-    { position: 'CB-L', top: '80%', left: '35%' },
-    { position: 'CB-R', top: '80%', left: '55%' },
-    { position: 'RB', top: '75%', left: '80%' },
-    { position: 'GK', top: '90%', left: '45%' },
+    { position: 'ST' },
+    { position: 'LW' },
+    { position: 'RW' },
+    { position: 'CM' },
+    { position: 'CAM' },
+    { position: 'CDM' },
+    { position: 'LB' },
+    { position: 'CB-L' },
+    { position: 'CB-R' },
+    { position: 'RB' },
+    { position: 'GK' },
   ],
 };
 
@@ -63,6 +62,7 @@ export default function TacticalBoardPage() {
       ...prev,
       [position]: player,
     }));
+    setActivePlayer(player);
   };
 
   const getPositionAbbreviation = (position: string): Position => {
@@ -74,97 +74,65 @@ export default function TacticalBoardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-       <div>
+      <div>
         <h1 className="text-3xl font-bold tracking-tight">Tablero Táctico</h1>
         <p className="text-muted-foreground">
-          Visualiza tu alineación y analiza el impacto de cada jugador.
+          Construye tu alineación y analiza el impacto de cada jugador.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <Card>
-            <CardContent className="p-4">
-              <div className="relative aspect-[7/5] w-full">
-                <Image
-                  src="/images/soccer-field.svg"
-                  alt="Soccer Field"
-                  layout="fill"
-                  objectFit="contain"
-                />
-                <div className="absolute inset-0">
-                  {formation['4-3-3'].map(({ position, top, left }) => (
-                    <div
-                      key={position}
-                      className="absolute transform -translate-x-1/2 -translate-y-1/2"
-                      style={{ top, left }}
-                      onClick={() => setActivePlayer(selectedPlayers[position] ?? null)}
-                    >
-                      <div className="flex flex-col items-center gap-1 cursor-pointer">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary bg-background/80 shadow-lg">
-                          {selectedPlayers[position] ? (
-                            <Image
-                              src={selectedPlayers[position]!.imageUrl}
-                              alt={selectedPlayers[position]!.name}
-                              width={48}
-                              height={48}
-                              className="rounded-full"
-                            />
-                          ) : (
-                            <span className="text-xs font-bold text-primary">
-                              {position}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-xs font-semibold text-white bg-black/50 px-1 rounded">
-                          {selectedPlayers[position]?.name.split(' ').pop() ?? 'Vacante'}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle>Configurar Alineación</CardTitle>
+            <CardDescription>Formación 4-3-3</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+            {formation['4-3-3'].map(({ position }) => (
+              <div key={position} className="grid gap-1">
+                <label className="text-xs font-medium">{position}</label>
+                <Select
+                  onValueChange={(playerId) => handleSelectPlayer(playerId, position)}
+                >
+                  <SelectTrigger className="h-9">
+                    <SelectValue placeholder="Seleccionar Jugador" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {players
+                      .filter(
+                        (p) =>
+                          p.position === getPositionAbbreviation(position)
+                      )
+                      .map((p) => (
+                        <SelectItem key={p.id} value={p.id.toString()}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+          </CardContent>
+        </Card>
 
-        <div className="flex flex-col gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Configurar Alineación</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4">
-              {formation['4-3-3'].map(({ position }) => (
-                <div key={position} className="grid gap-1">
-                  <label className="text-xs font-medium">{position}</label>
-                  <Select
-                    onValueChange={(playerId) => handleSelectPlayer(playerId, position)}
-                  >
-                    <SelectTrigger className="h-8">
-                      <SelectValue placeholder="Seleccionar" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {players
-                        .filter(
-                          (p) =>
-                            p.position === getPositionAbbreviation(position)
-                        )
-                        .map((p) => (
-                          <SelectItem key={p.id} value={p.id.toString()}>
-                            {p.name}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-           {activePlayer && (
-            <div className="min-h-[400px]">
-               <PlayerCard player={activePlayer} analyzable />
-            </div>
-           )}
+        <div className="lg:col-span-2">
+            <Card className="sticky top-6">
+                <CardHeader>
+                    <CardTitle>Análisis de Jugador</CardTitle>
+                    <CardDescription>
+                        {activePlayer ? `Mostrando detalles de ${activePlayer.name}` : "Selecciona un jugador para ver sus detalles y analizarlo."}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {activePlayer ? (
+                        <PlayerCard player={activePlayer} analyzable />
+                    ) : (
+                        <div className="flex h-[400px] items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/30">
+                            <p className="text-sm text-muted-foreground">No hay jugador seleccionado</p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
         </div>
       </div>
     </div>
