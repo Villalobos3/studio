@@ -15,10 +15,7 @@ export interface PlayerStats {
   season: string;
   matchesPlayed: number;
   goals: number;
-  assists: number;
-  shotsPerGame: number;
-  passSuccessRate: number;
-  dribblesPerGame: number;
+...
   tacklesPerGame: number;
   minutesPerGame?: number;
   teamOfTheWeek?: number;
@@ -46,12 +43,12 @@ export interface StatsBombStats {
   goals: number;
   assists: number;
   shots: number;
-  pass_success: number;
+  pass_success_rate: number;
   dribbles_completed: number;
   tackles: number;
   minutes: number;
-  shots_on_target_accuracy: number;
-  dribble_success: number;
+  shot_accuracy: number;
+  dribble_success_rate: number;
 }
 
 export interface StatsBombPlayer {
@@ -61,6 +58,6 @@ export interface StatsBombPlayer {
   country_name: string;
   team_name: string;
   season_name: string;
-  positions: { position_id: number, position: string }[];
+  positions: { position_id: number, position_name: string }[];
   stats: StatsBombStats;
 }
