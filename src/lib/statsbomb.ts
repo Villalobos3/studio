@@ -18,7 +18,7 @@ async function getAuthToken(): Promise<string | null> {
   const password = process.env.STATSBOMB_PASSWORD;
   
   if (!username || !password) {
-    console.error("StatsBomb credentials are not set in environment variables.");
+    console.error("Error: STATSBOMB_USERNAME y STATSBOMB_PASSWORD deben estar configurados en las variables de entorno.");
     return null;
   }
 
@@ -35,9 +35,9 @@ async function getAuthToken(): Promise<string | null> {
     });
 
     if (!response.ok) {
-      console.error(`StatsBomb auth failed: ${response.status} ${response.statusText}`);
+      console.error(`Error en la autenticación con StatsBomb: ${response.status} ${response.statusText}`);
       const errorBody = await response.text();
-      console.error('Error body:', errorBody);
+      console.error('Cuerpo del error de autenticación:', errorBody);
       return null;
     }
 
@@ -50,7 +50,7 @@ async function getAuthToken(): Promise<string | null> {
     
     return authToken;
   } catch (error) {
-    console.error("Failed to authenticate with StatsBomb API", error);
+    console.error("Falló la autenticación con la API de StatsBomb", error);
     return null;
   }
 }
@@ -113,7 +113,7 @@ export async function getPlayers(
 
   const token = await getAuthToken();
   if (!token) {
-    console.error("Could not get players, authentication failed.");
+    console.error("No se pudieron obtener los jugadores porque la autenticación falló.");
     return [];
   }
 
@@ -127,9 +127,9 @@ export async function getPlayers(
     });
 
     if (!response.ok) {
-      console.error(`Error fetching players from StatsBomb: ${response.status} ${response.statusText}`);
+      console.error(`Error al obtener jugadores de StatsBomb: ${response.status} ${response.statusText}`);
       const errorBody = await response.text();
-      console.error('Error body:', errorBody);
+      console.error('Cuerpo del error:', errorBody);
       return [];
     }
 
@@ -139,7 +139,7 @@ export async function getPlayers(
     return players;
 
   } catch (error) {
-    console.error("Failed to fetch from StatsBomb API", error);
+    console.error("Falló la llamada a la API de StatsBomb", error);
     return [];
   }
 }
