@@ -2,9 +2,9 @@
 
 import { PlayerCard } from "@/components/player-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPlayers } from "@/lib/statsbomb";
 import { Player } from "@/lib/types";
 import { useEffect, useState } from "react";
+import { getPlayers } from "../actions";
 
 export default function SquadPage() {
   const [players, setPlayers] = useState<Player[]>([]);

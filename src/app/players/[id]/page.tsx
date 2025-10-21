@@ -1,6 +1,5 @@
 'use client';
 
-import { getPlayerById } from '@/lib/statsbomb';
 import Image from 'next/image';
 import {
   Card,
@@ -15,7 +14,7 @@ import { Player, TeamFitAnalyzerOutput } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { BrainCircuit, Loader2 } from 'lucide-react';
-import { analyzePlayerFit } from '@/app/actions';
+import { analyzePlayerFit, getPlayerById } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,

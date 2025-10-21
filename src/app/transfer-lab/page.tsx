@@ -19,14 +19,13 @@ import {
 } from 'lucide-react';
 import { Player, TeamFitAnalyzerOutput } from '@/lib/types';
 import { useEffect, useState } from 'react';
-import { getPlayers } from '@/lib/statsbomb';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { analyzePlayerFit } from '../actions';
+import { analyzePlayerFit, getPlayers } from '../actions';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const performanceChartData = [

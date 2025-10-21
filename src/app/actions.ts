@@ -1,6 +1,7 @@
 "use server";
 
 import { teamFitAnalyzer } from "@/ai/flows/team-fit-analyzer";
+import { getPlayers as sbGetPlayers, getPlayerById as sbGetPlayerById } from "@/lib/statsbomb";
 import type { Player, TeamFitAnalyzerOutput } from "@/lib/types";
 
 const TEAM_TACTICS = `
@@ -42,8 +43,6 @@ export async function analyzePlayerFit(player: Player): Promise<TeamFitAnalyzerO
     return analysis;
   } catch (error) {
     console.error("Error analyzing player fit:", error);
-    // This is a user-facing error message, so it should be helpful and translated if necessary.
-    // For this example, we'll keep it in English.
     if (error instanceof Error && error.message.includes('GEMINI_API_KEY')) {
       return {
         fitAnalysis: "The analysis could not be completed. The Gemini API key is not configured. Please ask the developer to set it up.",
@@ -58,4 +57,14 @@ export async function analyzePlayerFit(player: Player): Promise<TeamFitAnalyzerO
       areasForImprovement: "N/A",
     };
   }
+}
+
+export async function getPlayers(): Promise<Player[]> {
+  const players = await sbGetPlayers();
+  return players;
+}
+
+export async function getPlayerById(id: number): Promise<Player | undefined> {
+  const player = await sbGetPlayerById(id);
+  return player;
 }

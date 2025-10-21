@@ -1,6 +1,5 @@
 'use client';
 
-import { getPlayers } from '@/lib/statsbomb';
 import { Player } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import {
@@ -28,6 +27,7 @@ import {
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getPlayers } from '../actions';
 
 const chartConfig = {
   value: {
