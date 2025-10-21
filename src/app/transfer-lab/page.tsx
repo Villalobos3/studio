@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -18,7 +19,7 @@ import {
   BrainCircuit,
 } from 'lucide-react';
 import { Player, TeamFitAnalyzerOutput } from '@/lib/types';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   ChartContainer,
   ChartTooltip,
@@ -27,13 +28,7 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { analyzePlayerFit, getPlayers } from '../actions';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const performanceChartData = [
-  { metric: 'Goles Esperados', actual: 2.1, proyectado: 2.5 },
-  { metric: 'Posesión', actual: 62, proyectado: 65 },
-  { metric: 'Presión Alta', actual: 78, proyectado: 85 },
-  { metric: 'Solidez Defensiva', actual: 85, proyectado: 82 },
-];
+import Image from 'next/image';
 
 const performanceChartConfig = {
   actual: {
@@ -76,6 +71,42 @@ export default function TransferLabPage() {
       setAnalysis(null);
     }
   };
+
+  const performanceChartData = useMemo(() => {
+    const baseData = [
+      { metric: 'Goles Esperados', actual: 2.1, proyectado: 2.1 },
+      { metric: 'Posesión', actual: 62, proyectado: 62 },
+      { metric: 'Presión Alta', actual: 78, proyectado: 78 },
+      { metric: 'Solidez Defensiva', actual: 85, proyectado: 85 },
+    ];
+
+    if (!selectedPlayer) return baseData;
+
+    return baseData.map(item => {
+      let projected = item.actual;
+      const shootingAttr = selectedPlayer.attributes.find(a => a.subject === 'Shooting')?.value || 70;
+      const passingAttr = selectedPlayer.attributes.find(a => a.subject === 'Passing')?.value || 70;
+      const defendingAttr = selectedPlayer.attributes.find(a => a.subject === 'Defending')?.value || 70;
+      const physicalAttr = selectedPlayer.attributes.find(a => a.subject === 'Physical')?.value || 70;
+
+      switch(item.metric) {
+        case 'Goles Esperados':
+          projected += (shootingAttr - 75) / 50;
+          break;
+        case 'Posesión':
+          projected += (passingAttr - 75) / 20;
+          break;
+        case 'Presión Alta':
+          projected += (physicalAttr - 75) / 15;
+          break;
+        case 'Solidez Defensiva':
+          projected -= (defendingAttr - 75) / 25;
+          break;
+      }
+      return { ...item, proyectado: parseFloat(Math.max(0, projected).toFixed(1)) };
+    });
+  }, [selectedPlayer]);
+
 
   return (
     <div className="flex flex-col gap-6">
@@ -159,7 +190,7 @@ export default function TransferLabPage() {
           <CardHeader>
             <CardTitle>Proyección de Rendimiento del Equipo</CardTitle>
             <CardDescription>
-              Impacto estimado en las métricas clave del equipo (datos de ejemplo).
+              Impacto estimado en las métricas clave del equipo.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -178,6 +209,8 @@ export default function TransferLabPage() {
                   type="category"
                   tickLine={false}
                   axisLine={false}
+                  width={120}
+                  tick={{fontSize: 12}}
                 />
                 <XAxis type="number" hide />
                 <ChartTooltip content={<ChartTooltipContent />} />
@@ -204,7 +237,7 @@ export default function TransferLabPage() {
           <CardHeader>
             <CardTitle>Análisis Táctico</CardTitle>
             <CardDescription>Alineación proyectada (ejemplo)</CardDescription>
-          </Header>
+          </CardHeader>
            <CardContent>
             <div className="relative aspect-[4/3] w-full rounded-lg bg-green-900/40 p-4">
                 <Image
