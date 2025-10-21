@@ -51,11 +51,14 @@ export default function TransferLabPage() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [analysis, setAnalysis] = useState<TeamFitAnalyzerOutput | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchPlayers() {
+      setLoading(true);
       const allPlayers = await getPlayers();
       setPlayers(allPlayers);
+      setLoading(false);
     }
     fetchPlayers();
   }, []);
@@ -92,9 +95,9 @@ export default function TransferLabPage() {
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <label className="text-sm font-medium">Analizar Jugador</label>
-               <Select onValueChange={handleSelectPlayer}>
+               <Select onValueChange={handleSelectPlayer} disabled={loading}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Busca en la base de datos..." />
+                  <SelectValue placeholder={loading ? "Cargando jugadores..." : "Busca en la base de datos..."} />
                 </SelectTrigger>
                 <SelectContent>
                   {players.map((p) => (
@@ -201,10 +204,15 @@ export default function TransferLabPage() {
           <CardHeader>
             <CardTitle>Análisis Táctico</CardTitle>
             <CardDescription>Alineación proyectada (ejemplo)</CardDescription>
-          </CardHeader>
+          </Header>
            <CardContent>
             <div className="relative aspect-[4/3] w-full rounded-lg bg-green-900/40 p-4">
-                <div className="absolute inset-0 bg-contain bg-center bg-no-repeat opacity-30" style={{backgroundImage: "url('/images/soccer-field.svg')"}} />
+                <Image
+                    src="/images/soccer-field.svg"
+                    fill
+                    alt="Campo de fútbol"
+                    className="object-cover opacity-30"
+                />
                 <div className="relative h-full w-full">
                     {/* Simplified 4-3-3 formation */}
                     <div className="absolute top-[10%] left-1/2 -translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-black font-semibold">ST</div></div>

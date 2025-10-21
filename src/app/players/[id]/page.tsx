@@ -181,7 +181,7 @@ export default function PlayerProfilePage({
               <StatItem label="Asistencias" value={player.stats.assists} />
               <StatItem
                 label="% de pases completados"
-                value={`${player.stats.passSuccessRate}%`}
+                value={`${player.stats.passAccuracy ? (player.stats.passAccuracy * 100).toFixed(1) : 'N/A'}%`}
               />
               <StatItem label="Toques" value={player.stats.touches ?? 'N/A'} />
               <StatItem

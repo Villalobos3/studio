@@ -57,14 +57,14 @@ function transformPlayerFromDb(dbPlayer: any): Player {
     clearances: dbPlayer.clearances || 0,
     shotsPerGame: parseFloat(dbPlayer.shots_per_game?.toFixed(2) || '0'),
     dribblesPerGame: parseFloat(dbPlayer.dribbles_per_game?.toFixed(2) || '0'),
-    tacklesPerGame: parseFloat(dbPlayer.dribbles_per_game?.toFixed(2) || '0'),
+    tacklesPerGame: parseFloat(dbPlayer.tackles_per_game?.toFixed(2) || '0'),
     minutesPerGame: dbPlayer.minutes && dbPlayer.matches_played > 0 ? Math.round(dbPlayer.minutes / dbPlayer.matches_played) : 0,
   };
 
   const attributes = [
     { subject: 'Pace', value: normalizeStat(stats.dribblesPerGame, 3, 0, 0.8) + Math.round(pseudoRandom(dbPlayer.player_id, 'pace') * 5) }, 
     { subject: 'Shooting', value: normalizeStat(stats.shotsPerGame, 4, 0, 0.9) },
-    { subject: 'Passing', value: stats.passAccuracy ? Math.round(stats.passAccuracy * 100) : 70 },
+    { subject: 'Passing', value: stats.passAccuracy ? normalizeStat(stats.passAccuracy * 100, 100, 60, 1.1) : 70 },
     { subject: 'Dribbling', value: normalizeStat(stats.dribblesPerGame, 4, 0, 0.9) },
     { subject: 'Defending', value: normalizeStat(stats.tacklesPerGame, 3, 0, 1) },
     { subject: 'Physical', value: normalizeStat(stats.minutesPerGame, 90, 60, 1.2) + Math.round(pseudoRandom(dbPlayer.player_id, 'physical') * 5) },
@@ -91,12 +91,12 @@ export async function getPlayers(): Promise<Player[]> {
       FROM players p
       LEFT JOIN player_season_stats ps ON p.player_id = ps.player_id
       GROUP BY p.player_id
-      ORDER BY p.player_name
+      ORDER BY ps.season_id DESC, p.player_name
       LIMIT 150
     `);
     
     if (!dbPlayers || dbPlayers.length === 0) {
-      console.log("No players found in the database. Please ensure the database is populated by running the fetch-and-store script.");
+      console.log("No players found in the database. Please ensure the database is populated by running 'npm run db:fetch'.");
       return [];
     }
     
