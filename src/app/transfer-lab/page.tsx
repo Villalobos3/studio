@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
 import {
   ArrowRight,
   FlaskConical,
@@ -104,7 +103,18 @@ export default function TransferLabPage() {
             </div>
             <div className="grid gap-2">
               <label className="text-sm font-medium">Comprar Jugador</label>
-              <Input placeholder="Ej. Kylian Mbappé" />
+               <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Busca en la base de datos..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {players.map((p) => (
+                    <SelectItem key={`buy-${p.id}`} value={p.id.toString()}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <Button onClick={handleSimulate} disabled={isSimulating}>
               {isSimulating ? (
