@@ -16,14 +16,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  ArrowRight,
   FlaskConical,
   Loader2,
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import Image from 'next/image';
-import { Player } from '@/lib/types';
+import { Player, TeamFitAnalyzerOutput } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { getPlayers } from '@/lib/statsbomb';
 import {
@@ -32,6 +30,8 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { analyzePlayerFit } from '../actions';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const performanceChartData = [
   { metric: 'Goles Esperados', actual: 2.1, proyectado: 2.5 },
@@ -54,6 +54,8 @@ const performanceChartConfig = {
 export default function TransferLabPage() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [isSimulating, setIsSimulating] = useState(false);
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
+  const [analysis, setAnalysis] = useState<TeamFitAnalyzerOutput | null>(null);
 
   useEffect(() => {
     async function fetchPlayers() {
@@ -63,11 +65,18 @@ export default function TransferLabPage() {
     fetchPlayers();
   }, []);
 
-  const handleSimulate = () => {
-    setIsSimulating(true);
-    setTimeout(() => {
+  const handleSelectPlayer = async (playerId: string) => {
+    const player = players.find((p) => p.id.toString() === playerId) || null;
+    setSelectedPlayer(player);
+    if (player) {
+      setIsSimulating(true);
+      setAnalysis(null);
+      const result = await analyzePlayerFit(player);
+      setAnalysis(result);
       setIsSimulating(false);
-    }, 1500);
+    } else {
+      setAnalysis(null);
+    }
   };
 
   return (
@@ -87,43 +96,20 @@ export default function TransferLabPage() {
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
-              <label className="text-sm font-medium">Vender Jugador</label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecciona un jugador" />
-                </SelectTrigger>
-                <SelectContent>
-                  {players.map((p) => (
-                    <SelectItem key={`sell-${p.id}`} value={p.id.toString()}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <label className="text-sm font-medium">Comprar Jugador</label>
-               <Select>
+              <label className="text-sm font-medium">Analizar Jugador</label>
+               <Select onValueChange={handleSelectPlayer}>
                 <SelectTrigger>
                   <SelectValue placeholder="Busca en la base de datos..." />
                 </SelectTrigger>
                 <SelectContent>
                   {players.map((p) => (
                     <SelectItem key={`buy-${p.id}`} value={p.id.toString()}>
-                      {p.name}
+                      {p.name} ({p.position})
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <Button onClick={handleSimulate} disabled={isSimulating}>
-              {isSimulating ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <FlaskConical className="mr-2 h-4 w-4" />
-              )}
-              Simular Impacto
-            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -132,26 +118,40 @@ export default function TransferLabPage() {
               <Sparkles className="text-primary" />
               Análisis de Compatibilidad (IA)
             </CardTitle>
+            <CardDescription>
+              {selectedPlayer ? `Análisis para ${selectedPlayer.name}`: "Selecciona un jugador para analizar"}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-3 text-sm">
-            <div className="flex justify-between">
-              <span className="font-semibold">Adaptabilidad Táctica:</span>
-              <span className="flex items-center gap-1 font-bold text-green-400">
-                <TrendingUp className="h-4 w-4" /> 92%
-              </span>
-            </div>
-            <p className="text-muted-foreground">
-              El jugador se adapta excelentemente a la presión alta y al juego
-              vertical del equipo.
-            </p>
-            <div className="flex justify-between">
-              <span className="font-semibold">Química con el Equipo:</span>
-              <span className="font-bold text-yellow-400">78%</span>
-            </div>
-            <p className="text-muted-foreground">
-              Buena sinergia con los extremos, pero puede requerir ajuste con el
-              mediocampo.
-            </p>
+          <CardContent className="grid gap-4 text-sm">
+            {isSimulating && (
+              <>
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-12 w-full" />
+              </>
+            )}
+            {!isSimulating && analysis && (
+              <>
+                <div>
+                  <h4 className="font-semibold text-primary">Análisis de Ajuste</h4>
+                  <p className="text-muted-foreground">{analysis.fitAnalysis}</p>
+                </div>
+                 <div>
+                  <h4 className="font-semibold text-primary">Fortalezas Clave</h4>
+                  <p className="text-muted-foreground">{analysis.keyStrengths}</p>
+                </div>
+                 <div>
+                  <h4 className="font-semibold text-primary">Áreas de Mejora</h4>
+                  <p className="text-muted-foreground">{analysis.areasForImprovement}</p>
+                </div>
+              </>
+            )}
+             {!isSimulating && !analysis && (
+                <div className="flex items-center justify-center h-40 text-center text-muted-foreground">
+                    <p>Los resultados del análisis de la IA aparecerán aquí.</p>
+                </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -161,7 +161,7 @@ export default function TransferLabPage() {
           <CardHeader>
             <CardTitle>Proyección de Rendimiento del Equipo</CardTitle>
             <CardDescription>
-              Impacto estimado en las métricas clave del equipo.
+              Impacto estimado en las métricas clave del equipo (datos de ejemplo).
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -205,64 +205,29 @@ export default function TransferLabPage() {
         <Card>
           <CardHeader>
             <CardTitle>Análisis Táctico</CardTitle>
-            <CardDescription>Alineación proyectada</CardDescription>
+            <CardDescription>Alineación proyectada (ejemplo)</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="relative aspect-[3/2] w-full rounded-lg bg-green-900/20 p-2">
-              <Image
-                src="/images/heatmap.svg"
-                fill
-                alt="Tablero Táctico"
-                className="object-contain opacity-20"
-              />
-              <div className="absolute inset-0 flex flex-col justify-around text-center text-xs font-bold text-foreground">
-                {/* Formación 4-3-3 */}
-                <div className="flex justify-center">
-                  <div className="rounded-full bg-primary/80 p-2 leading-none">
-                    ST
-                  </div>
+           <CardContent>
+            <div className="relative aspect-[4/3] w-full rounded-lg bg-green-900/40 p-4">
+                <div className="absolute inset-0 bg-contain bg-center bg-no-repeat opacity-30" style={{backgroundImage: "url('/images/soccer-field.svg')"}} />
+                <div className="relative h-full w-full">
+                    {/* Simplified 4-3-3 formation */}
+                    <div className="absolute top-[10%] left-1/2 -translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-white">ST</div></div>
+                    <div className="absolute top-[20%] left-[20%] -translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-white">LW</div></div>
+                    <div className="absolute top-[20%] right-[20%] translate-x-1/2"><div className="rounded-full bg-primary/80 px-2 py-1 text-xs leading-none text-white">RW</div></div>
+
+                    <div className="absolute top-[45%] left-[30%] -translate-x-1/2"><div className="rounded-full bg-secondary px-2 py-1 text-xs leading-none text-white">CM</div></div>
+                    <div className="absolute top-[45%] right-[30%] translate-x-1/2"><div className="rounded-full bg-secondary px-2 py-1 text-xs leading-none text-white">CM</div></div>
+                    
+                    <div className="absolute top-[60%] left-1/2 -translate-x-1/2"><div className="rounded-full bg-secondary px-2 py-1 text-xs leading-none text-white">CDM</div></div>
+
+                    <div className="absolute top-[80%] left-[10%] -translate-x-1/2"><div className="rounded-full bg-card-foreground/50 px-2 py-1 text-xs leading-none text-white">LB</div></div>
+                    <div className="absolute top-[80%] left-[40%] -translate-x-1/2"><div className="rounded-full bg-card-foreground/50 px-2 py-1 text-xs leading-none text-white">CB</div></div>
+                     <div className="absolute top-[80%] right-[40%] translate-x-1/2"><div className="rounded-full bg-card-foreground/50 px-2 py-1 text-xs leading-none text-white">CB</div></div>
+                    <div className="absolute top-[80%] right-[10%] translate-x-1/2"><div className="rounded-full bg-card-foreground/50 px-2 py-1 text-xs leading-none text-white">RB</div></div>
+
+                    <div className="absolute top-[90%] left-1/2 -translate-x-1/2"><div className="rounded-full bg-card-foreground/30 px-2 py-1 text-xs leading-none text-white">GK</div></div>
                 </div>
-                <div className="flex justify-between px-4">
-                  <div className="rounded-full bg-primary/80 p-2 leading-none">
-                    LW
-                  </div>
-                  <div className="rounded-full bg-primary/80 p-2 leading-none">
-                    RW
-                  </div>
-                </div>
-                <div className="flex justify-around px-8">
-                  <div className="rounded-full bg-secondary p-2 leading-none">
-                    CM
-                  </div>
-                  <div className="rounded-full bg-secondary p-2 leading-none">
-                    CAM
-                  </div>
-                </div>
-                <div className="flex justify-center">
-                  <div className="rounded-full bg-secondary p-2 leading-none">
-                    CDM
-                  </div>
-                </div>
-                <div className="flex justify-between">
-                  <div className="rounded-full bg-card-foreground/50 p-2 leading-none">
-                    LB
-                  </div>
-                  <div className="rounded-full bg-card-foreground/50 p-2 leading-none">
-                    CB
-                  </div>
-                  <div className="rounded-full bg-card-foreground/50 p-2 leading-none">
-                    CB
-                  </div>
-                  <div className="rounded-full bg-card-foreground/50 p-2 leading-none">
-                    RB
-                  </div>
-                </div>
-                <div className="flex justify-center">
-                  <div className="rounded-full bg-card-foreground/30 p-2 leading-none">
-                    GK
-                  </div>
-                </div>
-              </div>
             </div>
           </CardContent>
         </Card>
