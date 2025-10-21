@@ -18,6 +18,7 @@ import { BrainCircuit, Loader2 } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import Image from "next/image";
 
 export function PlayerCard({ player, analyzable = false }: { player: Player, analyzable?: boolean }) {
   const [analysis, setAnalysis] = useState<TeamFitAnalyzerOutput | null>(null);
@@ -45,13 +46,22 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
   return (
     <>
       <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow hover:shadow-xl h-full">
-       <Link href={`/players/${player.id}`} className="hover:cursor-pointer">
-        <CardHeader className="flex flex-row items-start gap-4 p-4">
-          <div className="flex-1">
-            <CardTitle className="font-headline text-xl">{player.name}</CardTitle>
-            <CardDescription>{player.position} | {player.team}</CardDescription>
+        <Link href={`/players/${player.id}`} className="hover:cursor-pointer group">
+          <div className="overflow-hidden relative">
+            <Image 
+              src={player.imageUrl}
+              alt={player.name}
+              width={300}
+              height={300}
+              className="w-full object-cover transition-transform duration-300 group-hover:scale-110"
+            />
           </div>
-        </CardHeader>
+          <CardHeader className="flex flex-row items-start gap-4 p-4">
+            <div className="flex-1">
+              <CardTitle className="font-headline text-xl group-hover:text-primary">{player.name}</CardTitle>
+              <CardDescription>{player.position} | {player.team}</CardDescription>
+            </div>
+          </CardHeader>
         </Link>
         <CardContent className="grid gap-4 p-4 pt-0 flex-1">
           <div>
@@ -68,7 +78,7 @@ export function PlayerCard({ player, analyzable = false }: { player: Player, ana
                 <StatItem label="Goles" value={player.stats.goals} />
                 <StatItem label="Asistencias" value={player.stats.assists} />
                 <StatItem label="Tiros/P." value={player.stats.shotsPerGame} />
-                <StatItem label="% Pases" value={`${player.stats.passSuccessRate}%`} />
+                <StatItem label="% Pases" value={player.stats.passAccuracy ? (player.stats.passAccuracy * 100).toFixed(0) : 'N/A'} />
                 <StatItem label="Dribles/P." value={player.stats.dribblesPerGame} />
             </div>
           </div>

@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Player } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { getPlayers } from "../actions";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function SquadPage() {
   const [players, setPlayers] = useState<Player[]>([]);
@@ -55,20 +56,21 @@ export default function SquadPage() {
           <h1 className="text-3xl font-bold tracking-tight">Perfiles de Jugadores</h1>
           <p className="text-muted-foreground">Explora el perfil de cada jugador en la base de datos.</p>
         </div>
-      <div className="grid gap-8">
-        {loading ? (
-          positionOrder.map(group => (
-             <div key={group}>
-              <h2 className="mb-4 text-2xl font-bold tracking-tight">{group}</h2>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {[...Array(4)].map((_, i) => (
-                  <Skeleton key={i} className="h-96 w-full" />
-                ))}
-              </div>
+
+      {loading ? (
+        positionOrder.map(group => (
+           <div key={group}>
+            <h2 className="mb-4 text-2xl font-bold tracking-tight">{group}</h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-96 w-full" />
+              ))}
             </div>
-          ))
-        ) : (
-          positionOrder.map(group => (
+          </div>
+        ))
+      ) : players.length > 0 ? (
+        <div className="grid gap-8">
+          {positionOrder.map(group => (
             groupedPlayers[group] && (
               <div key={group}>
                 <h2 className="mb-4 text-2xl font-bold tracking-tight">{group}</h2>
@@ -79,9 +81,21 @@ export default function SquadPage() {
                 </div>
               </div>
             )
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      ) : (
+         <Card>
+          <CardContent className="pt-6">
+             <p className="text-center text-muted-foreground">
+                No se encontraron jugadores. Por favor, asegúrate de haber ejecutado los scripts de carga de datos:
+                <br />
+                <code className="mx-1 mt-2 inline-block rounded bg-muted p-1 text-xs">npm run db:fetch</code>
+                <br />
+                <code className="mx-1 mt-2 inline-block rounded bg-muted p-1 text-xs">npm run db:process-events</code>
+              </p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

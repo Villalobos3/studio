@@ -28,38 +28,14 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SeasonSelector } from '@/components/season-selector';
+import { getTCIScore } from '@/app/actions';
+import Link from 'next/link';
 
 const chartConfig = {
   value: {
     label: 'Jugadores',
     color: 'hsl(var(--primary))',
   },
-};
-
-// This function calculates the Team Compatibility Index (TCI)
-const getTCIScore = (player: Player) => {
-  const weights = {
-    Pace: 0.1,
-    Shooting: 0.25,
-    Passing: 0.2,
-    Dribbling: 0.15,
-    Defending: 0.1,
-    Physical: 0.2,
-  };
-
-  const attributeMap = new Map(player.attributes.map(attr => [attr.subject, attr.value]));
-  
-  let weightedSum = 0;
-  for (const subject in weights) {
-    const value = attributeMap.get(subject) || 60; // default to 60 if an attribute is missing
-    weightedSum += value * weights[subject as keyof typeof weights];
-  }
-  
-  // Bonus for tangible outputs
-  const performanceBonus = (player.stats.goals * 0.5) + (player.stats.assists * 0.4);
-  const finalScore = Math.min(99, Math.round(weightedSum + performanceBonus));
-
-  return finalScore;
 };
 
 type PlayerWithTCI = Player & { tci: number };
@@ -79,12 +55,12 @@ export function DashboardClient({ players: initialPlayers, seasons, selectedSeas
 
   const handleSeasonChange = (seasonId: string) => {
     setLoading(true);
-    const params = new URLSearchParams(window.location.search);
-    params.set('season', seasonId);
-    router.push(`?${params.toString()}`);
+    router.push(`/dashboard?season=${seasonId}`);
   };
 
   useEffect(() => {
+    // This effect runs when the parent Server Component refetches data
+    // and passes new `initialPlayers`, effectively stopping the loading spinner.
     setLoading(false);
   }, [initialPlayers]);
 
@@ -172,11 +148,6 @@ export function DashboardClient({ players: initialPlayers, seasons, selectedSeas
           </CardHeader>
           <CardContent>
             <p>No se encontraron jugadores para la temporada seleccionada.</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Asegúrate de haber ejecutado los scripts de carga de datos: 
-              <code className="mx-1 rounded bg-muted p-1 text-xs">npm run db:fetch</code> y 
-              <code className="ml-1 rounded bg-muted p-1 text-xs">npm run db:process-events</code>.
-            </p>
           </CardContent>
         </Card>
       ) : (
@@ -255,7 +226,11 @@ export function DashboardClient({ players: initialPlayers, seasons, selectedSeas
                         {topPlayers.map((player, index) => (
                           <TableRow key={player.id}>
                             <TableCell>{index + 1}</TableCell>
-                            <TableCell className="font-medium">{player.name}</TableCell>
+                            <TableCell className="font-medium">
+                               <Link href={`/players/${player.id}`} className="hover:underline">
+                                {player.name}
+                               </Link>
+                            </TableCell>
                             <TableCell>{positionTranslations[player.position || ''] || player.position}</TableCell>
                             <TableCell>{player.team}</TableCell>
                             <TableCell className="text-right">

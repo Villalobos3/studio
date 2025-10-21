@@ -4,6 +4,7 @@ import { Player } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getPlayers } from '../actions';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function ComparadorPage() {
   const [players, setPlayers] = useState<Player[]>([]);
@@ -30,8 +31,16 @@ export default function ComparadorPage() {
           <Skeleton className="h-96 w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
-      ) : (
+      ) : players.length > 0 ? (
         <PlayerComparison players={players} />
+      ) : (
+        <Card>
+          <CardContent className="pt-6">
+             <p className="text-center text-muted-foreground">
+                No se encontraron jugadores. Por favor, asegúrate de haber ejecutado los scripts de carga de datos.
+              </p>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

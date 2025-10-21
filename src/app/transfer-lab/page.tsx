@@ -99,7 +99,7 @@ export default function TransferLabPage() {
           projected += (physicalAttr - 75) / 15;
           break;
         case 'Solidez Defensiva':
-          projected -= (defendingAttr - 75) / 25;
+          projected -= (defendingAttr - 75) / 25; // Less defending might decrease solidity if they're not a defender
           break;
       }
       return { ...item, proyectado: parseFloat(Math.max(0, projected).toFixed(1)) };

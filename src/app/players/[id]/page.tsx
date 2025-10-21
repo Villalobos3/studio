@@ -37,6 +37,7 @@ export default function PlayerProfilePage({
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!params.id) return;
     async function loadPlayer() {
       const fetchedPlayer = await getPlayerById(Number(params.id));
       if (fetchedPlayer) {
@@ -66,8 +67,11 @@ export default function PlayerProfilePage({
 
   if (!player) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex h-full items-center justify-center p-8">
+        <div className="flex flex-col items-center gap-4">
+           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+           <p className="text-muted-foreground">Cargando datos del jugador...</p>
+        </div>
       </div>
     );
   }
@@ -167,10 +171,9 @@ export default function PlayerProfilePage({
               <StatItem
                 label="Frecuencia de gol"
                 value={
-                  player.stats.goals > 0 && player.stats.minutesPerGame && player.stats.matchesPlayed > 0
+                  player.stats.goals > 0 && player.stats.minutes && player.stats.matchesPlayed > 0
                     ? `${Math.round(
-                        (player.stats.matchesPlayed *
-                          player.stats.minutesPerGame) /
+                        (player.stats.minutes) /
                           player.stats.goals
                       )}'`
                     : 'N/A'

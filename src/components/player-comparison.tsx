@@ -36,7 +36,7 @@ export function PlayerComparison({ players }: PlayerComparisonProps) {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <Select onValueChange={handler}>
+              <Select onValueChange={handler} disabled={players.length === 0}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Selecciona un jugador..." />
                 </SelectTrigger>

@@ -15,24 +15,22 @@ Key tactical elements include:
 - Emphasis on verticality and getting the ball into the final third quickly.
 `;
 
-// Calculate a consistent value based on player ID and a salt
 function pseudoRandom(seed: number, salt: string) {
   let hash = 0;
   const saltedSeed = `${seed}${salt}`;
   for (let i = 0; i < saltedSeed.length; i++) {
     const char = saltedSeed.charCodeAt(i);
     hash = (hash << 5) - hash + char;
-    hash |= 0; // Convert to 32bit integer
+    hash |= 0; 
   }
   return (hash % 1000) / 1000;
 }
 
-// Function to normalize a stat into a 0-100 attribute score
 function normalizeStat(value: number, max: number, min = 0, curve = 1) {
-  if (value === undefined || value === null) return 60; // Return a baseline if stat is missing
+  if (value === undefined || value === null) return 60;
   const normalized = Math.max(0, Math.min(1, (value - min) / (max - min)));
   const curved = Math.pow(normalized, curve);
-  return Math.round(60 + curved * 39); // Scale to 60-99 range
+  return Math.round(60 + curved * 39);
 }
 
 
@@ -64,7 +62,7 @@ function transformPlayerFromDb(dbPlayer: any): Player {
   const attributes = [
     { subject: 'Pace', value: normalizeStat(stats.dribblesPerGame, 3, 0, 0.8) + Math.round(pseudoRandom(dbPlayer.player_id, 'pace') * 5) }, 
     { subject: 'Shooting', value: normalizeStat(stats.shotsPerGame, 4, 0, 0.9) },
-    { subject: 'Passing', value: stats.passAccuracy ? normalizeStat(stats.passAccuracy * 100, 100, 60, 1.1) : 70 },
+    { subject: 'Passing', value: stats.passAccuracy ? normalizeStat(stats.passAccuracy, 1, 0.6, 1.1) : 70 },
     { subject: 'Dribbling', value: normalizeStat(stats.dribblesPerGame, 4, 0, 0.9) },
     { subject: 'Defending', value: normalizeStat(stats.tacklesPerGame, 3, 0, 1) },
     { subject: 'Physical', value: normalizeStat(stats.minutesPerGame, 90, 60, 1.2) + Math.round(pseudoRandom(dbPlayer.player_id, 'physical') * 5) },
@@ -91,7 +89,8 @@ export async function getPlayers(): Promise<Player[]> {
       FROM players p
       LEFT JOIN player_season_stats ps ON p.player_id = ps.player_id
       GROUP BY p.player_id
-      ORDER BY ps.season_id DESC, p.player_name
+      HAVING ps.season_id = (SELECT MAX(season_id) FROM player_season_stats WHERE player_id = p.player_id)
+      ORDER BY p.player_name
       LIMIT 150
     `);
     
@@ -209,3 +208,27 @@ export async function getSeasons(): Promise<{ season_id: number; season_name: st
     return [];
   }
 }
+
+export async function getTCIScore(player: Player) {
+  const weights = {
+    Pace: 0.1,
+    Shooting: 0.25,
+    Passing: 0.2,
+    Dribbling: 0.15,
+    Defending: 0.1,
+    Physical: 0.2,
+  };
+
+  const attributeMap = new Map(player.attributes.map(attr => [attr.subject, attr.value]));
+  
+  let weightedSum = 0;
+  for (const subject in weights) {
+    const value = attributeMap.get(subject) || 60; // default to 60 if an attribute is missing
+    weightedSum += value * weights[subject as keyof typeof weights];
+  }
+  
+  const performanceBonus = (player.stats.goals * 0.5) + (player.stats.assists * 0.4);
+  const finalScore = Math.min(99, Math.round(weightedSum + performanceBonus));
+
+  return finalScore;
+};
