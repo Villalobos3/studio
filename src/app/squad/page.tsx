@@ -59,7 +59,7 @@ export default function SquadPage() {
         {loading ? (
           positionOrder.map(group => (
              <div key={group}>
-              <Skeleton className="h-8 w-48 mb-4" />
+              <h2 className="mb-4 text-2xl font-bold tracking-tight">{group}</h2>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {[...Array(4)].map((_, i) => (
                   <Skeleton key={i} className="h-96 w-full" />
