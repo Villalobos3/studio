@@ -28,7 +28,6 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SeasonSelector } from '@/components/season-selector';
-import { getTCIScore } from '@/app/actions';
 import Link from 'next/link';
 
 const chartConfig = {
@@ -41,12 +40,12 @@ const chartConfig = {
 type PlayerWithTCI = Player & { tci: number };
 
 interface DashboardClientProps {
-  players: Player[];
+  players: PlayerWithTCI[];
   seasons: { season_id: number; season_name: string }[];
   selectedSeason: string | null;
 }
 
-export function DashboardClient({ players: initialPlayers, seasons, selectedSeason: initialSelectedSeason }: DashboardClientProps) {
+export function DashboardClient({ players: playersWithTCI, seasons, selectedSeason: initialSelectedSeason }: DashboardClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -62,11 +61,7 @@ export function DashboardClient({ players: initialPlayers, seasons, selectedSeas
     // This effect runs when the parent Server Component refetches data
     // and passes new `initialPlayers`, effectively stopping the loading spinner.
     setLoading(false);
-  }, [initialPlayers]);
-
-  const playersWithTCI: PlayerWithTCI[] = useMemo(() => 
-    initialPlayers.map(player => ({ ...player, tci: getTCIScore(player) }))
-  , [initialPlayers]);
+  }, [playersWithTCI]);
   
   const totalPlayers = playersWithTCI.length;
 
@@ -103,7 +98,7 @@ export function DashboardClient({ players: initialPlayers, seasons, selectedSeas
       { range: '90+', value: distribution['90+'] },
     ];
 
-    const posCounts = initialPlayers.reduce((acc, player) => {
+    const posCounts = playersWithTCI.reduce((acc, player) => {
       if (player.position) {
         acc[player.position] = (acc[player.position] || 0) + 1;
       }
@@ -117,7 +112,7 @@ export function DashboardClient({ players: initialPlayers, seasons, selectedSeas
       tciDistribution: tciDist,
       playersByPosition: posCounts,
     };
-  }, [playersWithTCI, initialPlayers]);
+  }, [playersWithTCI]);
 
   const positionTranslations: Record<string, string> = {
     'Forward': 'Delantero',
@@ -141,7 +136,7 @@ export function DashboardClient({ players: initialPlayers, seasons, selectedSeas
         />
       </div>
 
-      {initialPlayers.length === 0 && !loading ? (
+      {playersWithTCI.length === 0 && !loading ? (
         <Card>
           <CardHeader>
             <CardTitle>No hay datos de jugadores</CardTitle>

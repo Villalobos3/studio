@@ -1,6 +1,9 @@
-import { getPlayersBySeason, getSeasons } from '../actions';
+import { getPlayersBySeason, getSeasons, getTCIScore } from '../actions';
 import { DashboardClient } from './client-page';
 import { Card, CardContent } from '@/components/ui/card';
+import type { Player } from '@/lib/types';
+
+type PlayerWithTCI = Player & { tci: number };
 
 export default async function DashboardPage({
   searchParams,
@@ -38,9 +41,16 @@ export default async function DashboardPage({
 
   const players = await getPlayersBySeason(Number(selectedSeasonId));
 
+  const playersWithTCI: PlayerWithTCI[] = await Promise.all(
+    players.map(async (player) => ({
+      ...player,
+      tci: await getTCIScore(player),
+    }))
+  );
+
   return (
     <DashboardClient
-      players={players}
+      players={playersWithTCI}
       seasons={seasons}
       selectedSeason={selectedSeasonId}
     />
